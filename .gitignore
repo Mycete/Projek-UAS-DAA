@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+venv/
+.venv/
+
+# File sistem Windows & Editor
+Thumbs.db
+desktop.ini
+.vscode/

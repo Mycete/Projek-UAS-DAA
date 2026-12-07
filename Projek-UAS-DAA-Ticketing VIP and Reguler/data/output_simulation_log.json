@@ -1,0 +1,577 @@
+{
+  "project": "UAS-DAA-DualQueue-Aging-v2",
+  "parameters": {
+    "kapasitas_wahana": 10,
+    "rasio_vip": 7,
+    "rasio_reguler": 3,
+    "threshold_aging": 3
+  },
+  "results": [
+    {
+      "scenario": "Skenario Normal (Seimbang)",
+      "dataset": "visitors_normal.json",
+      "total_visitors": 17,
+      "vip_count": 7,
+      "reguler_count": 10,
+      "dual_queue_aging_metrics": {
+        "total_kloter": 2,
+        "awt_vip": 0.0,
+        "awt_reguler": 0.0,
+        "mwt_vip": 0,
+        "mwt_reguler": 0,
+        "starvation_violations": 0,
+        "seat_utilization_pct": 85.0,
+        "jains_fairness_index": 1.0,
+        "runtime_ms": 0.623
+      },
+      "baseline_single_fifo_metrics": {
+        "total_kloter": 2,
+        "awt_vip": 0.0,
+        "awt_reguler": 0.0,
+        "mwt_vip": 0,
+        "mwt_reguler": 0,
+        "starvation_violations": 0,
+        "seat_utilization_pct": 85.0,
+        "jains_fairness_index": 1.0,
+        "runtime_ms": 2.027
+      },
+      "batch_logs": [
+        {
+          "kloter": 1,
+          "mode_operasi": "MODE_NORMAL",
+          "aging_counter_awal": 0,
+          "kuota_vip": 7,
+          "kuota_reguler": 3,
+          "vip_terangkut": 4,
+          "reguler_terangkut": 6,
+          "cross_fill_ke_vip": 0,
+          "cross_fill_ke_reguler": 3,
+          "sisa_vip": 0,
+          "sisa_reguler": 0,
+          "aging_counter_akhir": 0,
+          "penumpang": [
+            {
+              "id": "V01",
+              "nama": "Adinda Maharani",
+              "tipe_tiket": "VIP",
+              "priority_score": 1,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V02",
+              "nama": "Bagas Prakoso",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V04",
+              "nama": "Dimas Setiawan",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V03",
+              "nama": "Cantika Dewi",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R01",
+              "nama": "Siti Aminah",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R02",
+              "nama": "Taufik Hidayat",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R03",
+              "nama": "Utami Ningsih",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R04",
+              "nama": "Vina Pandu",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "CROSS_FILL_REG",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R05",
+              "nama": "Wahyu Wibowo",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "CROSS_FILL_REG",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R06",
+              "nama": "Yoga Pratama",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "CROSS_FILL_REG",
+              "waiting_kloter": 0
+            }
+          ]
+        },
+        {
+          "kloter": 2,
+          "mode_operasi": "MODE_NORMAL",
+          "aging_counter_awal": 0,
+          "kuota_vip": 7,
+          "kuota_reguler": 3,
+          "vip_terangkut": 3,
+          "reguler_terangkut": 4,
+          "cross_fill_ke_vip": 0,
+          "cross_fill_ke_reguler": 1,
+          "sisa_vip": 0,
+          "sisa_reguler": 0,
+          "aging_counter_akhir": 0,
+          "penumpang": [
+            {
+              "id": "V05",
+              "nama": "Eko Prasetyo",
+              "tipe_tiket": "VIP",
+              "priority_score": 1,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V07",
+              "nama": "Gita Permata",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V06",
+              "nama": "Farhan Ramadhan",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R07",
+              "nama": "Zahra Amalia",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R08",
+              "nama": "Ahmad Fauzi",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R09",
+              "nama": "Bella Safira",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R10",
+              "nama": "Candra Wijaya",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "CROSS_FILL_REG",
+              "waiting_kloter": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "Skenario Ekstrem (VIP Flood)",
+      "dataset": "visitors_vip_flood.json",
+      "total_visitors": 34,
+      "vip_count": 24,
+      "reguler_count": 10,
+      "dual_queue_aging_metrics": {
+        "total_kloter": 4,
+        "awt_vip": 0.0,
+        "awt_reguler": 0.5,
+        "mwt_vip": 0,
+        "mwt_reguler": 1,
+        "starvation_violations": 0,
+        "seat_utilization_pct": 85.0,
+        "jains_fairness_index": 0.9648,
+        "runtime_ms": 1.047
+      },
+      "baseline_single_fifo_metrics": {
+        "total_kloter": 4,
+        "awt_vip": 0.208,
+        "awt_reguler": 0.0,
+        "mwt_vip": 1,
+        "mwt_reguler": 0,
+        "starvation_violations": 0,
+        "seat_utilization_pct": 85.0,
+        "jains_fairness_index": 0.9648,
+        "runtime_ms": 1.016
+      },
+      "batch_logs": [
+        {
+          "kloter": 1,
+          "mode_operasi": "MODE_NORMAL",
+          "aging_counter_awal": 0,
+          "kuota_vip": 7,
+          "kuota_reguler": 3,
+          "vip_terangkut": 7,
+          "reguler_terangkut": 3,
+          "cross_fill_ke_vip": 0,
+          "cross_fill_ke_reguler": 0,
+          "sisa_vip": 0,
+          "sisa_reguler": 2,
+          "aging_counter_akhir": 1,
+          "penumpang": [
+            {
+              "id": "V01",
+              "nama": "Adinda Maharani",
+              "tipe_tiket": "VIP",
+              "priority_score": 1,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V02",
+              "nama": "Bagas Prakoso",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V03",
+              "nama": "Cantika Dewi",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V04",
+              "nama": "Dimas Setiawan",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V05",
+              "nama": "Eko Prasetyo",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V06",
+              "nama": "Farhan Ramadhan",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V07",
+              "nama": "Gita Permata",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R01",
+              "nama": "Siti Aminah",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R02",
+              "nama": "Taufik Hidayat",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R03",
+              "nama": "Utami Ningsih",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            }
+          ]
+        },
+        {
+          "kloter": 2,
+          "mode_operasi": "MODE_NORMAL",
+          "aging_counter_awal": 1,
+          "kuota_vip": 7,
+          "kuota_reguler": 3,
+          "vip_terangkut": 7,
+          "reguler_terangkut": 3,
+          "cross_fill_ke_vip": 0,
+          "cross_fill_ke_reguler": 0,
+          "sisa_vip": 0,
+          "sisa_reguler": 2,
+          "aging_counter_akhir": 2,
+          "penumpang": [
+            {
+              "id": "V08",
+              "nama": "Hendi Gunawan",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V12",
+              "nama": "Laila Nurul",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V09",
+              "nama": "Indah Lestari",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V13",
+              "nama": "Maulana Malik",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V10",
+              "nama": "Joko Nugroho",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V14",
+              "nama": "Nadia Safitri",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V11",
+              "nama": "Kurnia Sandi",
+              "tipe_tiket": "VIP",
+              "priority_score": 5,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R04",
+              "nama": "Vina Pandu",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 1
+            },
+            {
+              "id": "R05",
+              "nama": "Wahyu Wibowo",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 1
+            },
+            {
+              "id": "R06",
+              "nama": "Yoga Pratama",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            }
+          ]
+        },
+        {
+          "kloter": 3,
+          "mode_operasi": "MODE_NORMAL",
+          "aging_counter_awal": 2,
+          "kuota_vip": 7,
+          "kuota_reguler": 3,
+          "vip_terangkut": 7,
+          "reguler_terangkut": 3,
+          "cross_fill_ke_vip": 0,
+          "cross_fill_ke_reguler": 0,
+          "sisa_vip": 0,
+          "sisa_reguler": 1,
+          "aging_counter_akhir": 3,
+          "penumpang": [
+            {
+              "id": "V15",
+              "nama": "Oktavianus",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V19",
+              "nama": "Salsa Nabila",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V16",
+              "nama": "Putri Handayani",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V20",
+              "nama": "Tegar Saputra",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V17",
+              "nama": "Qori Ahmad",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V21",
+              "nama": "Umar Faruq",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V18",
+              "nama": "Raditya Pratama",
+              "tipe_tiket": "VIP",
+              "priority_score": 5,
+              "jalur_kursi": "VIP_UTAMA",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "R07",
+              "nama": "Zahra Amalia",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 1
+            },
+            {
+              "id": "R08",
+              "nama": "Ahmad Fauzi",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 1
+            },
+            {
+              "id": "R09",
+              "nama": "Bella Safira",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 0
+            }
+          ]
+        },
+        {
+          "kloter": 4,
+          "mode_operasi": "MODE_KEADILAN (AGING ACTIVE)",
+          "aging_counter_awal": 3,
+          "kuota_vip": 0,
+          "kuota_reguler": 10,
+          "vip_terangkut": 3,
+          "reguler_terangkut": 1,
+          "cross_fill_ke_vip": 3,
+          "cross_fill_ke_reguler": 0,
+          "sisa_vip": 0,
+          "sisa_reguler": 0,
+          "aging_counter_akhir": 0,
+          "penumpang": [
+            {
+              "id": "R10",
+              "nama": "Candra Wijaya",
+              "tipe_tiket": "REGULER",
+              "priority_score": 99,
+              "jalur_kursi": "REG_UTAMA",
+              "waiting_kloter": 1
+            },
+            {
+              "id": "V22",
+              "nama": "Vanya Kirana",
+              "tipe_tiket": "VIP",
+              "priority_score": 2,
+              "jalur_kursi": "CROSS_FILL_VIP",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V23",
+              "nama": "Wildan Hakim",
+              "tipe_tiket": "VIP",
+              "priority_score": 3,
+              "jalur_kursi": "CROSS_FILL_VIP",
+              "waiting_kloter": 0
+            },
+            {
+              "id": "V24",
+              "nama": "Yusuf Maulana",
+              "tipe_tiket": "VIP",
+              "priority_score": 4,
+              "jalur_kursi": "CROSS_FILL_VIP",
+              "waiting_kloter": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

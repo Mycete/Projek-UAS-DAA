@@ -1,0 +1,121 @@
+[
+  {
+    "id": "V01",
+    "nama": "Adinda Maharani",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 1
+  },
+  {
+    "id": "V02",
+    "nama": "Bagas Prakoso",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 2
+  },
+  {
+    "id": "V03",
+    "nama": "Cantika Dewi",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 3
+  },
+  {
+    "id": "V04",
+    "nama": "Dimas Setiawan",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 2
+  },
+  {
+    "id": "R01",
+    "nama": "Siti Aminah",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R02",
+    "nama": "Taufik Hidayat",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R03",
+    "nama": "Utami Ningsih",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R04",
+    "nama": "Vina Pandu",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R05",
+    "nama": "Wahyu Wibowo",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R06",
+    "nama": "Yoga Pratama",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "V05",
+    "nama": "Eko Prasetyo",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 1
+  },
+  {
+    "id": "V06",
+    "nama": "Farhan Ramadhan",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 3
+  },
+  {
+    "id": "V07",
+    "nama": "Gita Permata",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 2
+  },
+  {
+    "id": "R07",
+    "nama": "Zahra Amalia",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  },
+  {
+    "id": "R08",
+    "nama": "Ahmad Fauzi",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  },
+  {
+    "id": "R09",
+    "nama": "Bella Safira",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  },
+  {
+    "id": "R10",
+    "nama": "Candra Wijaya",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  }
+]

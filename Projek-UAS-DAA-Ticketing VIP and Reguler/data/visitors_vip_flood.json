@@ -1,0 +1,240 @@
+[
+  {
+    "id": "V01",
+    "nama": "Adinda Maharani",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 1
+  },
+  {
+    "id": "V02",
+    "nama": "Bagas Prakoso",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 2
+  },
+  {
+    "id": "V03",
+    "nama": "Cantika Dewi",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 2
+  },
+  {
+    "id": "V04",
+    "nama": "Dimas Setiawan",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 3
+  },
+  {
+    "id": "V05",
+    "nama": "Eko Prasetyo",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 3
+  },
+  {
+    "id": "V06",
+    "nama": "Farhan Ramadhan",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 4
+  },
+  {
+    "id": "V07",
+    "nama": "Gita Permata",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 0,
+    "priority_score": 4
+  },
+  {
+    "id": "R01",
+    "nama": "Siti Aminah",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R02",
+    "nama": "Taufik Hidayat",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R03",
+    "nama": "Utami Ningsih",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R04",
+    "nama": "Vina Pandu",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "R05",
+    "nama": "Wahyu Wibowo",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 0,
+    "priority_score": 99
+  },
+  {
+    "id": "V08",
+    "nama": "Hendi Gunawan",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 2
+  },
+  {
+    "id": "V09",
+    "nama": "Indah Lestari",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 3
+  },
+  {
+    "id": "V10",
+    "nama": "Joko Nugroho",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 4
+  },
+  {
+    "id": "V11",
+    "nama": "Kurnia Sandi",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 5
+  },
+  {
+    "id": "V12",
+    "nama": "Laila Nurul",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 2
+  },
+  {
+    "id": "V13",
+    "nama": "Maulana Malik",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 3
+  },
+  {
+    "id": "V14",
+    "nama": "Nadia Safitri",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 1,
+    "priority_score": 4
+  },
+  {
+    "id": "R06",
+    "nama": "Yoga Pratama",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  },
+  {
+    "id": "R07",
+    "nama": "Zahra Amalia",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  },
+  {
+    "id": "R08",
+    "nama": "Ahmad Fauzi",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 1,
+    "priority_score": 99
+  },
+  {
+    "id": "V15",
+    "nama": "Oktavianus",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 2
+  },
+  {
+    "id": "V16",
+    "nama": "Putri Handayani",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 3
+  },
+  {
+    "id": "V17",
+    "nama": "Qori Ahmad",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 4
+  },
+  {
+    "id": "V18",
+    "nama": "Raditya Pratama",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 5
+  },
+  {
+    "id": "V19",
+    "nama": "Salsa Nabila",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 2
+  },
+  {
+    "id": "V20",
+    "nama": "Tegar Saputra",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 3
+  },
+  {
+    "id": "V21",
+    "nama": "Umar Faruq",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 2,
+    "priority_score": 4
+  },
+  {
+    "id": "R09",
+    "nama": "Bella Safira",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 2,
+    "priority_score": 99
+  },
+  {
+    "id": "R10",
+    "nama": "Candra Wijaya",
+    "tipe_tiket": "REGULER",
+    "waktu_masuk": 2,
+    "priority_score": 99
+  },
+  {
+    "id": "V22",
+    "nama": "Vanya Kirana",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 3,
+    "priority_score": 2
+  },
+  {
+    "id": "V23",
+    "nama": "Wildan Hakim",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 3,
+    "priority_score": 3
+  },
+  {
+    "id": "V24",
+    "nama": "Yusuf Maulana",
+    "tipe_tiket": "VIP",
+    "waktu_masuk": 3,
+    "priority_score": 4
+  }
+]
