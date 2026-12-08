@@ -1,0 +1,43 @@
+{
+  "mata_kuliah": "INF203 Desain dan Analisis Algoritma",
+  "jenis": "UTS",
+  "tahun_akademik": "2026/2027",
+  "paket": "B",
+  "nama": "Luthfi Asefi",
+  "nim": "2025071011",
+  "studi_kasus": "Penjadwalan Pengiriman Ekspedisi",
+  "durasi_menit": 120,
+  "bobot": {
+    "A1": 15,
+    "A2": 5,
+    "B1": 8,
+    "B2": 9,
+    "B3": 8,
+    "C1": 8,
+    "C2": 12,
+    "D1": 3,
+    "D2": 8,
+    "D3": 4,
+    "E1": 8,
+    "E2": 4,
+    "E3": 5,
+    "E4": 3
+  },
+  "jawaban": {
+    "A1": "Input: Daftar 8 pengiriman (A sampai H) beserta jam mulai, jam selesai, jumlah paket, dan prioritas.\n\nOutput: Daftar pengiriman terpilih yang akan diangkut oleh 1 kendaraan.\n\nObjective: Mengambil jumlah pengiriman terbanyak.\n\nConstraint: Jam pengiriman tidak boleh bentrok, kendaraan hanya ada 1, dan pengiriman tidak bisa dipotong atau digabung.\n\nUkuran Input (n): 8 pengiriman.\n\nBentuk Solusi: Kombinasi pengiriman terpilih, yaitu A, C, E, G, H.",
+    "A2": "Masalah ini disebut Interval Scheduling Problem. Inti masalahnya adalah memilih jadwal kegiatan terbanyak tanpa ada bentrokan waktu.",
+    "B1": "Brute Force: Mencoba semua kemungkinan kombinasi jadwal (ada 256 kombinasi), lalu memilih kombinasi yang tidak bentrok dan jumlahnya paling banyak.\n\nGreedy Interval Scheduling: Mengurutkan pengiriman dari yang paling cepat selesai, lalu memilih pengiriman satu per satu selama jam mulainya tidak bentrok dengan pengiriman sebelumnya.",
+    "B2": "Brute Force memeriksa semua kemungkinan sehingga sangat lambat jika datanya banyak.\n\nGreedy langsung memilih pengiriman yang paling cepat selesai sehingga sangat cepat dan efisien.",
+    "B3": "Greedy dengan prinsip Earliest Finish Time (Selesai Tercepat) adalah pilihan terbaik karena terbukti menghasilkan jumlah pengiriman terbanyak dengan proses yang sangat cepat.\nJika tujuannya diubah menjadi mengejar total prioritas tertinggi, algoritma Greedy ini tidak bisa dipakai dan harus diganti dengan Dynamic Programming.",
+    "C1": "Nama Algoritma: GreedyIntervalScheduling\n\nInput: data (daftar pengiriman A sampai H beserta jam mulai dan jam selesai)\n\nOutput: hasil (daftar ID pengiriman terpilih)   \n\nPSEUDOCODE : \nALGORITMA GreedyIntervalScheduling(data)\nURUTKAN data BERDASARKAN jam_selesai SECARA MENAIK   SET hasil = []\nSET selesai_terakhir = -1\n\nUNTUK SETIAP pengiriman DALAM data LAKUKAN\n    JIKA pengiriman.jam_mulai >= selesai_terakhir MAKA\n        TAMBAHKAN pengiriman.id KE DALAM hasil\n        SET selesai_terakhir = pengiriman.jam_selesai\n    AKHIR JIKA\nAKHIR UNTUK\n\nKEMBALIKAN hasil",
+    "C2": "Urutan pengiriman setelah diurutkan dari jam selesai paling awal:\n\nPengiriman A (08.00 - 09.00)\nStatus: DITERIMA\nAlasan: Pengiriman pertama yang paling cepat selesai.\nSolusi sementara: A\n\nPengiriman B (08.30 - 10.00)\nStatus: DITOLAK\nAlasan: Mulai jam 08.30, bentrok dengan pengiriman A yang baru selesai jam 09.00.\nSolusi sementara: A\n\nPengiriman C (09.00 - 10.30)\nStatus: DITERIMA\nAlasan: Mulai jam 09.00, tepat saat pengiriman A selesai.\nSolusi sementara: A, C\n\nPengiriman D (10.00 - 11.00)\nStatus: DITOLAK\nAlasan: Mulai jam 10.00, bentrok dengan pengiriman C yang baru selesai jam 10.30.\nSolusi sementara: A, C\n\nPengiriman E (10.30 - 12.00)\nStatus: DITERIMA\nAlasan: Mulai jam 10.30, tepat saat pengiriman C selesai.\nSolusi sementara: A, C, E\n\nPengiriman F (11.00 - 12.30)\nStatus: DITOLAK\nAlasan: Mulai jam 11.00, bentrok dengan pengiriman E yang baru selesai jam 12.00.\nSolusi sementara: A, C, E\n\nPengiriman G (12.00 - 13.30)\nStatus: DITERIMA\nAlasan: Mulai jam 12.00, tepat saat pengiriman E selesai.\nSolusi sementara: A, C, E, G\n\nPengiriman H (13.30 - 15.00)\nStatus: DITERIMA\nAlasan: Mulai jam 13.30, tepat saat pengiriman G selesai.\nSolusi sementara: A, C, E, G, H\n\nHasil Akhir: Terpilih 5 pengiriman yaitu A, C, E, G, H.",
+    "D1": "Operasi Utama: Membandingkan jam mulai pengiriman baru dengan jam selesai pengiriman terakhir.\n",
+    "D2": "Kompleksitas Waktu / Time Complexity : O(nlogn) karena ada proses mengurutkan data di awal.",
+    "D3": "Kompleksitas Ruang / Space Complexity : O(n) untuk menyimpan daftar pengirim terpilih.",
+    "E1": "Link Google Colab : https://colab.research.google.com/drive/1yylH2kK6rEQ95fNb3reNdiUwRxw5MBf5?usp=sharing\n\nNama algoritma : Greedy Interval Scheduling (Earliest Finish Time)\nInput : Daftar 8 pengiriman (A sampai H) beserta waktu mulai dan waktu selesai.   \nOutput : Daftar ID pengiriman terpilih dengan jumlah terbanyak tanpa bentrok waktu, yaitu A, C, E, G, H.   \nPenjelasan : Kode mengurutkan seluruh pengiriman berdasarkan waktu selesai paling awal. Setelah diurutkan, sistem memeriksa setiap pengiriman secara berurutan dan hanya memilih pengiriman yang waktu mulainya tidak lebih kecil dari waktu selesai pengiriman sebelumnya yang sudah diterima. Strategi ini menjamin kendaraan tunggal dapat mengangkut jumlah pengiriman terbanyak.  ",
+    "E2": "Studi Kasus (Data A sampai H)\nInput: Data 8 pengiriman A-H\nHasil Diharapkan: A, C, E, G, H\nHasil Sebenarnya: A, C, E, G, H\nStatus: Berhasil   \n\nBoundary Case (Data Kosong)\nInput: Daftar pengiriman kosong [ ]\nHasil Diharapkan: [ ]\nHasil Sebenarnya: [ ]\nStatus: Berhasil   \n\nEdge Case (Jadwal Bentrok Total)\nInput: Tiga pengiriman dengan jam yang sama persis (misalnya 08.00 sampai 10.00)\nHasil Diharapkan: Hanya 1 pengiriman terpilih\nHasil Sebenarnya: Hanya 1 pengiriman terpilih\nStatus: Berhasil ",
+    "E3": "Jenis Error: Logical Condition Error (Kesalahan Kondisi Logika)\n\nKode yang Salah: if p['mulai'] > selesai_terakhir\n\nInput Pemicu: Pengiriman A (08.00 - 09.00) dan Pengiriman B (09.00 - 10.00)\n\nHasil Diharapkan: A dan B\n\nHasil Sebenarnya: Hanya A\n\nPenyebab Utama: Tanda lebih besar ( > ) membuat sistem menolak pengiriman B yang mulai tepat pada jam 09.00 saat pengiriman A selesai jam 09.00.\n\nPerbaikan Kode: Ubah tanda menjadi lebih besar sama dengan ( >= ), yaitu: if p['mulai'] >= selesai_terakhir",
+    "E4": "Link Google Collab : https://colab.research.google.com/drive/1yylH2kK6rEQ95fNb3reNdiUwRxw5MBf5?usp=sharing\n\nLink Video Demonstrasi : https://drive.google.com/drive/folders/1ZACOMULriupsRwNy79J3qOflGWrHALeW?usp=sharing\n\nAlasan Algoritma Sesuai Objective : \nAlgoritma ini selalu memilih pengiriman yang selesai paling cepat. Strategi ini memberikan sisa waktu seluas mungkin untuk pengiriman berikutnya, sehingga terbukti menghasilkan jumlah pengiriman paling banyak yang bisa diangkut oleh satu kendaraan."
+  },
+  "exported_at": "2026-10-21T01:56:36.967Z"
+}

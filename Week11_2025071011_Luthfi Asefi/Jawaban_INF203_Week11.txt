@@ -1,0 +1,448 @@
+INF203 WEEK 11 - JAWABAN LATIHAN
+
+Jika ditambah edge D → A pada ilustrasi 2, berapa in-degree(A) dan out-degree(D) yang baru?
+Jawaban 1
+Edge pada ilustrasi 2: B→A, C→A, A→D, A→E. Setelah ditambah D→A:
+- in-degree(A) = 3 (dari B, C, dan D), sebelumnya 2.
+- out-degree(D) = 1 (panah D→A), sebelumnya 0.
+Alasan: in-degree menghitung panah yang MASUK ke vertex, out-degree menghitung panah yang KELUAR dari vertex.
+
+---
+Jika edge A → E dihapus, berapa out-degree(A)?
+Jawaban 2
+Jika A→E dihapus, panah yang keluar dari A tinggal A→D, sehingga out-degree(A) = 1 (sebelumnya 2). In-degree(A) tetap 2 (B→A dan C→A).
+
+---
+Pada ilustrasi 3, apakah A reachable dari D? Jelaskan menggunakan arah panah.
+Jawaban 3
+Tidak. Edge pada ilustrasi 3 adalah A→B, B→C, C→A, dan C→D. Dari D tidak ada panah keluar sama sekali (out-degree D = 0), jadi dari D kita tidak bisa melangkah ke vertex mana pun, termasuk A. D reachable dari A (A→B→C→D), tetapi A tidak reachable dari D karena reachability mengikuti arah panah.
+
+---
+Jika edge C → D dihapus, apakah D masih reachable dari A?
+Jawaban 4
+Tidak. Satu-satunya edge yang menuju D adalah C→D (in-degree D = 1). Setelah dihapus, D tidak punya edge masuk, sehingga tidak ada path dari A ke D. D menjadi tidak reachable dari A.
+
+---
+Gambarkan graph baru dengan empat vertex dan buat satu vertex memiliki in-degree 3 serta out-degree 0.
+Jawaban 5
+Contoh graph berarah dengan 4 vertex: W, X, Y, Z.
+Edge: X→W, Y→W, Z→W, dan X→Y.
+- W: in-degree 3 (dari X, Y, Z), out-degree 0 (tidak ada panah keluar) -> memenuhi syarat.
+- X: in 0, out 2; Y: in 1, out 1; Z: in 0, out 1.
+Gambar:  X → W ← Z  dan  X → Y → W  (semua panah berujung di W; W tidak punya panah keluar).
+
+---
+Coba pikirkan:
+Adjacency list lebih hemat.
+- V = 1.000 dan E = 1.500 -> graph sangat jarang (sparse): maksimal edge undirected = V(V-1)/2 = 499.500, hanya sekitar 0,3% yang terpakai.
+- Adjacency list: O(V + E) = 1.000 + 1.500 = sekitar 2.500 entri (sekitar 3.000 entri tetangga bila undirected karena tiap edge dicatat dua kali).
+- Adjacency matrix: O(V^2) = 1.000 x 1.000 = 1.000.000 sel, yang hampir seluruhnya bernilai 0.
+Jadi list sekitar 300-400 kali lebih kecil. Matrix baru unggul bila graph padat atau bila sering mengecek "apakah edge u-v ada?" dalam O(1).
+
+---
+1. Mengapa BFS mengunjungi C sebelum D, sedangkan DFS mengunjungi D sebelum C?
+Karena BFS dan DFS memiliki cara penelusuran yang berbeda.
+
+- BFS (Breadth First Search) mengutamakan penelusuran berdasarkan tingkat kedekatan. Setelah mengunjungi A, BFS akan mengunjungi semua tetangga A terlebih dahulu, yaitu B dan C. Setelah itu, baru mengunjungi D dan E yang merupakan tetangga B.
+
+Urutannya: A → B → C → D → E → F → G
+
+- DFS (Depth First Search) mengutamakan penelusuran sedalam mungkin. Setelah mengunjungi A dan B, DFS langsung menelusuri tetangga B, yaitu D, sebelum kembali untuk mengunjungi simpul lainnya.
+
+Urutannya: A → B → D → E → C → F → G
+
+Kesimpulan: BFS mengunjungi C sebelum D karena BFS menyelesaikan simpul pada tingkat yang sama terlebih dahulu. Sementara itu, DFS mengunjungi D sebelum C karena DFS memilih untuk menelusuri cabang B sedalam mungkin sebelum berpindah ke cabang C.
+
+---
+2. Jika targetnya G dan semua edge tidak berbobot, algoritma mana yang menjamin jumlah edge minimum? Jelaskan.
+Algoritma yang menjamin jumlah edge minimum adalah BFS (Breadth First Search).
+
+Hal ini karena BFS menelusuri graph berdasarkan tingkat kedekatan dari simpul awal. BFS akan memeriksa semua simpul yang berjarak 1 edge terlebih dahulu, kemudian simpul yang berjarak 2 edge, dan seterusnya.
+
+Jika targetnya adalah G, BFS akan menemukan jalur dengan jumlah edge paling sedikit karena setiap edge dianggap memiliki bobot atau biaya yang sama.
+
+Contoh:
+
+Misalnya terdapat jalur dari A menuju G:
+- A → C → G = 2 edge.
+- A → B → E → G = 3 edge.
+BFS akan menemukan jalur A → C → G terlebih dahulu karena jumlah edge-nya lebih sedikit.
+
+Kesimpulan: BFS menjamin ditemukannya jalur dengan jumlah edge minimum pada graph tidak berbobot, sedangkan DFS tidak menjamin hal tersebut karena DFS mengutamakan kedalaman penelusuran, bukan jarak terpendek.
+
+---
+Refleksi:
+Belum cukup. Algoritma (Dijkstra) hanya meminimalkan jumlah bobot pada edge, apa pun maknanya. Jika bobot berisi biaya rupiah, hasilnya adalah rute TERMURAH, bukan TERCEPAT. Rute termurah bisa saja lebih lambat.
+Yang perlu diubah adalah datanya (makna bobot): ganti/ tambahkan bobot menjadi waktu tempuh (menit) per edge, misalnya dari jarak, kecepatan rata-rata, kemacetan, dan waktu transit/bongkar muat. Lalu jalankan Dijkstra pada bobot waktu tersebut (bobot tetap non-negatif).
+Jika perusahaan ingin menyeimbangkan biaya dan waktu, bobot dapat dibuat gabungan, misalnya w = a*biaya + b*waktu, atau diselesaikan sebagai masalah dua kriteria. Intinya: definisi "optimal" ditentukan oleh bobot, bukan oleh algoritmanya.
+
+---
+Latihan 1 — Modeling.
+Latihan 1 - Modeling
+- V = {P, Q, R, S} (4 vertex: gedung).
+- E = {P-Q, P-R, R-Q, Q-S, R-S} (5 edge unik).
+- Tipe: undirected (jalan dua arah) dan weighted; bobot = waktu tempuh (menit), semua non-negatif.
+- Bobot: P-Q = 6, P-R = 2, R-Q = 1, Q-S = 3, R-S = 8.
+
+Adjacency list berbobot (tetangga urut alfabet):
+graph = {
+    "P": {"Q": 6, "R": 2},
+    "Q": {"P": 6, "R": 1, "S": 3},
+    "R": {"P": 2, "Q": 1, "S": 8},
+    "S": {"Q": 3, "R": 8}
+}
+Pemeriksaan: jumlah entri tetangga = 2+3+3+2 = 10 = 2 x 5 edge (karena undirected).
+
+---
+Latihan 2 — Trace BFS.
+Latihan 2 - Trace BFS dari P (tetangga alfabetis; visited ditandai saat enqueue)
+
+Langkah 0: queue = [P]; visited = {P}; order = []
+Langkah 1: pop P -> tetangga Q, R baru. queue = [Q, R]; visited = {P, Q, R}; order = [P]
+Langkah 2: pop Q -> tetangga P (sudah), R (sudah), S (baru). queue = [R, S]; visited = {P, Q, R, S}; order = [P, Q]
+Langkah 3: pop R -> tetangga P, Q, S semuanya sudah. queue = [S]; order = [P, Q, R]
+Langkah 4: pop S -> tetangga Q, R sudah. queue = []; order = [P, Q, R, S]
+
+Hasil: ['P', 'Q', 'R', 'S']. Level: P=0; Q,R=1; S=2.
+
+---
+Latihan 3 — Trace DFS.
+Latihan 3 - DFS rekursif dari P (tetangga alfabetis)
+
+Urutan kunjungan: P -> Q -> R -> S
+Jejak: visit(P) -> pilih Q (tetangga pertama P) -> visit(Q): P sudah, pilih R -> visit(R): P, Q sudah, pilih S -> visit(S): Q, R sudah, tidak ada tetangga baru.
+Backtracking: keluar dari S -> kembali ke R (tidak ada tetangga baru lain) -> kembali ke Q (S sudah dikunjungi) -> kembali ke P -> selesai.
+Call stack maksimum: [P, Q, R, S].
+
+Mengapa urutan bisa berbeda jika adjacency list berubah: DFS selalu memilih tetangga pertama yang belum dikunjungi menurut urutan di list. Jika list P diubah menjadi ["R", "Q"], DFS masuk ke R lebih dulu, sehingga urutannya menjadi P -> R -> Q -> S. Semua vertex tetap terjangkau, tetapi urutannya bergantung pada urutan tetangga.
+
+---
+Latihan 4 — Dijkstra manual.
+Latihan 4 - Dijkstra manual dari P
+
+Inisialisasi: dist = {P:0, Q:inf, R:inf, S:inf}; parent semua None.
+
+Langkah 1: pilih P (0). Q = 0+6 = 6 (parent P); R = 0+2 = 2 (parent P).  dist: P0, Q6, R2, S inf
+Langkah 2: pilih R (2). Q = min(6, 2+1) = 3 (parent R); S = 2+8 = 10 (parent R).  dist: P0, Q3, R2, S10
+Langkah 3: pilih Q (3). S = min(10, 3+3) = 6 (parent Q); P dan R tidak membaik.  dist: P0, Q3, R2, S6
+Langkah 4: pilih S (6). Tidak ada perbaikan.
+
+Hasil akhir: dist = {P:0, Q:3, R:2, S:6}; parent = {Q:R, R:P, S:Q}.
+Rekonstruksi P -> S: S <- Q <- R <- P, dibalik: P -> R -> Q -> S, total waktu = 2 + 1 + 3 = 6 menit.
+(Pembanding: P->Q->S = 9, P->R->S = 10, sehingga 6 memang minimum.)
+
+---
+Latihan 5 — Prediksi kode.
+Latihan 5 - BFS tanpa visited.add(neighbor)
+
+Tanpa baris itu, visited hanya berisi start, jadi hampir setiap tetangga selalu dianggap "belum dikunjungi".
+- Hasil tidak selalu salah: pada graph tanpa edge atau graph berarah tanpa siklus, BFS masih bisa berhenti.
+- Duplikasi terjadi: sebuah vertex yang punya lebih dari satu jalur masuk akan masuk queue berkali-kali. Pada diamond A-B, A-C, B-D, C-D, vertex D masuk dua kali, sehingga order = [A, B, C, D, D].
+- Pada graph undirected (atau graph yang punya siklus), setiap edge bisa dilalui bolak-balik (A -> B -> A -> B ...) sehingga terjadi loop tak berujung: queue terus bertambah, memori habis, dan program tidak selesai.
+- Performa: waktu tidak lagi O(V+E); pada graph acyclic bisa membengkak hingga eksponensial karena banyak jalur yang sama diproses berulang, dan pada graph bersiklus tidak terbatas.
+Kesimpulan: visited menjamin tiap vertex masuk queue sekali, sehingga total kerja O(V+E).
+
+---
+Latihan 6 — Test case.
+Latihan 6 - Test case (fungsi dijkstra(graph, start, goal) dari modul)
+
+Test 1 - graph normal
+Input: weighted_graph kasus utama (A-B 4, A-C 2, B-C 1, B-D 3, C-D 5), start "A", goal "D".
+Expected: path ['A','C','B','D'], biaya 6.
+Alasan: jalur 3 edge ini lebih murah daripada A-B-D (7) dan A-C-D (7).
+
+Test 2 - tujuan tidak terhubung
+Input: {"A": {"B": 1}, "B": {"A": 1}, "C": {}}, start "A", goal "C".
+Expected: (None, inf), tidak error dan tidak mengembalikan path palsu.
+Alasan: dist[C] tetap inf karena tidak ada edge yang mencapai C.
+
+Test 3 - graph satu vertex
+Input: {"A": {}}, start "A", goal "A".
+Expected: path ['A'], biaya 0.
+Alasan: sumber sama dengan tujuan; dist[A] = 0 dan tidak ada tetangga.
+
+Tambahan: bfs({"A": []}, "A") -> ['A']; graph dengan bobot negatif harus memunculkan ValueError.
+Semua ekspektasi di atas sudah dicek dengan menjalankan kode.
+
+---
+Latihan 7 — Pemilihan algoritma.
+Latihan 7 - Pemilihan algoritma
+
+Kasus A (jumlah pertemanan minimum): BFS (dengan parent untuk merekonstruksi jalur). Pertemanan tidak berbobot, tiap edge = 1 langkah, dan BFS memproses per lapis sehingga jalur pertama yang ditemukan memiliki edge paling sedikit. Batasan: tidak menangani bobot.
+
+Kasus B (biaya kirim minimum): Dijkstra, karena bobot adalah biaya per rute dan tujuannya meminimalkan total bobot. Batasan: bobot harus non-negatif (jika ada bobot negatif gunakan Bellman-Ford). BFS tidak cocok karena hanya meminimalkan jumlah edge: pada contoh modul, BFS memberi A-B-D (biaya 7) sedangkan optimalnya A-C-B-D (biaya 6).
+
+Kasus C (eksplorasi semua koneksi): DFS atau BFS, keduanya O(V+E) dan dapat menjangkau semua vertex yang reachable. DFS cocok untuk eksplorasi mendalam, komponen terhubung, dan deteksi siklus; BFS cocok bila perlu urutan per lapis. Batasan: keduanya tidak memperhitungkan bobot dan tidak menjamin jalur biaya minimum; rekursi DFS bisa melebihi batas recursion depth pada graph yang sangat dalam.
+
+---
+Catatan / hasil pengerjaan Tahap 1
+Model graph layanan kampus:
+- Vertex (8): Portal, SSO, LMS, Library, Finance, Email, Research, Helpdesk.
+- Edge (9, undirected): Portal-SSO, Portal-LMS, SSO-Finance, SSO-Email, LMS-Library, LMS-Research, Library-Research, Finance-Helpdesk, Email-Helpdesk.
+- Bobot: latency sintetis (unit), non-negatif (dipakai pada tahap 6).
+- Source = Portal, target = Helpdesk.
+Pemeriksaan: 8 vertex dan 9 edge unik sesuai gambar; karena dua arah, tiap edge dicatat dua kali pada adjacency list (total 18 entri tetangga).
+
+---
+Catatan / hasil pengerjaan Tahap 2
+Output yang diharapkan dan hasil pengecekan:
+Vertex: 8
+Edge: 9
+Portal degree = 2
+SSO degree = 3
+LMS degree = 3
+Library degree = 2
+Finance degree = 2
+Email degree = 2
+Research degree = 2
+Helpdesk degree = 2
+
+Edge = jumlah panjang semua daftar tetangga // 2 = 18 // 2 = 9. Dibagi 2 karena setiap edge undirected tersimpan di dua daftar (u di daftar v dan v di daftar u). Jumlah seluruh degree (18) = 2 x jumlah edge (handshaking lemma).
+
+---
+Catatan / hasil pengerjaan Tahap 3
+Trace BFS dari Portal (visited ditandai saat enqueue):
+1. pop Portal -> SSO, LMS baru -> queue [SSO, LMS]
+2. pop SSO -> Finance, Email baru -> queue [LMS, Finance, Email]
+3. pop LMS -> Library, Research baru -> queue [Finance, Email, Library, Research]
+4. pop Finance -> Helpdesk baru -> queue [Email, Library, Research, Helpdesk]
+5-8. pop Email, Library, Research, Helpdesk -> tidak ada tetangga baru -> queue kosong.
+
+Output: BFS: ['Portal', 'SSO', 'LMS', 'Finance', 'Email', 'Library', 'Research', 'Helpdesk'] (sesuai expected).
+Level: Portal 0; SSO, LMS 1; Finance, Email, Library, Research 2; Helpdesk 3. Waktu O(V+E).
+
+---
+Catatan / hasil pengerjaan Tahap 4
+Trace DFS dari Portal: Portal -> SSO -> Finance -> Helpdesk -> Email (Email melihat SSO dan Helpdesk sudah dikunjungi) -> backtrack ke Helpdesk, Finance, SSO -> kembali ke Portal -> LMS -> Library -> Research -> selesai.
+
+Output: DFS: ['Portal', 'SSO', 'Finance', 'Helpdesk', 'Email', 'LMS', 'Library', 'Research'] (sesuai expected).
+
+Perbandingan: BFS dan DFS menjangkau 8 vertex yang sama (semua reachable), tetapi urutannya berbeda. BFS menjelajah per lapis (Helpdesk baru di urutan terakhir level 3), sedangkan DFS masuk sedalam mungkin sehingga Helpdesk dan Email sudah dikunjungi sebelum LMS. Keduanya O(V+E); BFS memakai queue, DFS memakai call stack (rekursi).
+
+---
+Catatan / hasil pengerjaan Tahap 5
+BFS menyimpan parent saat sebuah node pertama kali ditemukan: SSO<-Portal, LMS<-Portal, Finance<-SSO, Email<-SSO, Library<-LMS, Research<-LMS, Helpdesk<-Finance. Helpdesk ditemukan dari Finance karena Finance dipop sebelum Email.
+
+Output:
+Path: ['Portal', 'SSO', 'Finance', 'Helpdesk']
+Hop: 3
+
+Hop minimum = 3 koneksi. Jalur Portal -> SSO -> Email -> Helpdesk juga 3 hop; kode memilih Finance karena urutan tetangga. Tidak ada jalur 2 hop karena Helpdesk hanya bertetangga dengan Email dan Finance, yang keduanya berada di level 2.
+
+---
+Catatan / hasil pengerjaan Tahap 6
+Trace Dijkstra dari Portal:
+- Pop Portal (0): SSO = 2, LMS = 4.
+- Pop SSO (2): Finance = 7, Email = 5.
+- Pop LMS (4): Library = 6, Research = 7.
+- Pop Email (5): Helpdesk = 5+4 = 9 (parent Email).
+- Pop Library (6): Research via Library = 7, tidak lebih kecil dari 7 -> tidak berubah.
+- Pop Finance (7): Helpdesk via Finance = 7+2 = 9, tidak < 9 (relaksasi memakai "<" ketat) -> parent tetap Email.
+dist akhir: Portal 0, SSO 2, LMS 4, Email 5, Library 6, Finance 7, Research 7, Helpdesk 9.
+
+Output (sudah dijalankan):
+Latency minimum: 9
+Jalur: ['Portal', 'SSO', 'Email', 'Helpdesk']
+
+Catatan: jalur via Finance (2+5+2 = 9) sama-sama optimal. Email diproses lebih dulu daripada Finance terutama karena dist(Email) = 5 lebih kecil daripada dist(Finance) = 7, bukan karena tie-break nama node. Seri baru muncul pada total Helpdesk (9 vs 9), dan karena relaksasi memakai "<" ketat, jalur yang ditemukan pertama (via Email) yang dipertahankan.
+
+---
+Catatan / hasil pengerjaan Tahap 7
+Hasil verifikasi:
+- nx.shortest_path_length(G, "Portal", "Helpdesk", weight="weight") = 9, sama dengan dist["Helpdesk"] = 9 hasil Dijkstra sendiri.
+- assert dist["Helpdesk"] == 9 lolos; assert len(graph) == 8 lolos; assert len(bfs(graph, "Portal")) == 8 lolos. Tidak ada AssertionError.
+- Perhitungan manual (9) = program (9) = NetworkX (9).
+- Jika nx.shortest_path memberi jalur lewat Finance (Portal-SSO-Finance-Helpdesk), itu tetap benar karena totalnya juga 9; ada dua jalur optimal. Yang harus sama adalah total bobotnya, bukan selalu urutan jalurnya.
+
+---
+Catatan / hasil pengerjaan Tahap 8
+Bug 1 - reverse edge hilang
+Input: bad = {"A": ["B"], "B": []}
+Gejala: bfs(bad, "A") = ['A', 'B'] tetapi bfs(bad, "B") = ['B'] saja; A tidak terjangkau dari B padahal jalan seharusnya dua arah (hasil bergantung pada arah mulai).
+Akar masalah: edge hanya dicatat satu arah sehingga graph menjadi directed tanpa disengaja.
+Perbaikan: "B": ["A"].
+Regression test: untuk semua u dan v di graph[u], assert u in graph[v]; assert set(bfs(fixed, "B")) == {"A", "B"}.
+
+Bug 2 - visited terlambat (ditandai saat pop)
+Input: diamond A-B, A-C, B-D, C-D.
+Gejala: pop A memasukkan B dan C; pop B memasukkan D; pop C memasukkan D lagi karena D belum ditandai. Queue berisi D dua kali dan order menjadi ['A', 'B', 'C', 'D', 'D'] (sudah diuji dengan kode).
+Akar masalah: penandaan visited dilakukan setelah node keluar dari queue, padahal node bisa ditemukan lewat dua parent sebelum itu.
+Perbaikan: tandai visited saat enqueue.
+Regression test: assert bfs(diamond, "A") == ['A', 'B', 'C', 'D'] dan len(order) == len(set(order)).
+
+---
+Catatan / hasil pengerjaan Tahap 9
+Laporan singkat praktikum
+1. Problem statement: memetakan koneksi 8 layanan kampus untuk menjawab (a) layanan apa yang dapat dijangkau dari Portal, (b) hop minimum Portal ke Helpdesk, (c) latency total minimum Portal ke Helpdesk.
+2. Graph dan gambar: 8 vertex, 9 edge undirected (gambar tahap 1).
+3. Data dan asumsi: koneksi dua arah; latency sintetis non-negatif, bukan pengukuran sistem nyata.
+4. Adjacency list: dict tetangga (tahap 2); matrix 8x8 simetris dengan 18 sel bernilai 1.
+5. Trace BFS/DFS: BFS ['Portal','SSO','LMS','Finance','Email','Library','Research','Helpdesk']; DFS ['Portal','SSO','Finance','Helpdesk','Email','LMS','Library','Research'].
+6. Path dan Dijkstra: BFS+parent -> Portal-SSO-Finance-Helpdesk (3 hop); Dijkstra -> Portal-SSO-Email-Helpdesk, latency 9.
+7. Actual vs expected: seluruh output cocok (8 vertex, 9 edge, dist Helpdesk = 9, assert lolos, NetworkX = 9).
+8. Big-O: BFS dan DFS O(V+E) = O(8+9); Dijkstra O((V+E) log V); ruang O(V+E) untuk adjacency list.
+9. Dua bug report: reverse edge hilang dan visited terlambat (tahap 8: input, gejala, akar masalah, perbaikan, regression test).
+10. Refleksi: representasi yang benar (arah, bobot, edge dua arah) menentukan hasil; BFS meminimalkan jumlah hop, Dijkstra meminimalkan total bobot, sehingga pilihan algoritma harus mengikuti definisi "optimal"; hasil harus diverifikasi dengan trace manual dan test, bukan sekadar program berjalan.
+
+---
+Tulis problem statement dan tentukan vertex, edge, arah, serta arti bobot.
+Jawaban 1
+Problem statement: petugas kampus perlu mengetahui (a) ruang mana saja yang dapat dijangkau dari Lobby, (b) rute dengan koridor paling sedikit dari Lobby ke Keamanan, dan (c) rute dengan waktu tempuh minimum dari Lobby ke Keamanan (jalur evakuasi).
+Model: vertex = 8 ruangan (Lobby, Akademik, Lab A, Lab B, Perpustakaan, Aula, Klinik, Keamanan); edge = 9 koridor; arah = undirected (koridor dua arah); bobot = waktu tempuh dalam menit, non-negatif (data sintetis).
+Input: daftar koridor + bobot, sumber Lobby, tujuan Keamanan. Output: urutan ruang dan total (jumlah koridor atau menit).
+
+---
+Gambar graph lengkap dengan delapan node dan sembilan edge; buat adjacency list dan matrix.
+Jawaban 2
+Edge list: Lobby-Akademik 2; Lobby-Lab A 4; Akademik-Perpustakaan 3; Akademik-Aula 5; Lab A-Lab B 2; Lab B-Klinik 3; Perpustakaan-Klinik 4; Aula-Keamanan 2; Klinik-Keamanan 1. (8 node, 9 edge; gambar skematis pada modul hanya memuat 7 node, jadi gunakan edge list ini sebagai sumber data.)
+
+Adjacency list (tetangga alfabetis):
+Akademik: {Aula 5, Lobby 2, Perpustakaan 3}
+Aula: {Akademik 5, Keamanan 2}
+Keamanan: {Aula 2, Klinik 1}
+Klinik: {Keamanan 1, Lab B 3, Perpustakaan 4}
+Lab A: {Lab B 2, Lobby 4}
+Lab B: {Klinik 3, Lab A 2}
+Lobby: {Akademik 2, Lab A 4}
+Perpustakaan: {Akademik 3, Klinik 4}
+
+Adjacency matrix berbobot (urutan: Lobby, Akademik, Lab A, Lab B, Perpus, Aula, Klinik, Keamanan; 0 = tidak ada koridor):
+Lobby:     0 2 4 0 0 0 0 0
+Akademik:  2 0 0 0 3 5 0 0
+Lab A:     4 0 0 2 0 0 0 0
+Lab B:     0 0 2 0 0 0 3 0
+Perpus:    0 3 0 0 0 0 4 0
+Aula:      0 5 0 0 0 0 0 2
+Klinik:    0 0 0 3 4 0 0 1
+Keamanan:  0 0 0 0 0 2 1 0
+Matrix simetris karena undirected.
+
+---
+Prediksi dan trace BFS serta DFS dari Lobby dengan urutan tetangga alfabetis.
+Jawaban 3
+BFS dari Lobby (tetangga alfabetis):
+- pop Lobby -> Akademik, Lab A. queue [Akademik, Lab A]
+- pop Akademik -> Aula, Perpustakaan (Lobby sudah). queue [Lab A, Aula, Perpustakaan]
+- pop Lab A -> Lab B. queue [Aula, Perpustakaan, Lab B]
+- pop Aula -> Keamanan. queue [Perpustakaan, Lab B, Keamanan]
+- pop Perpustakaan -> Klinik. queue [Lab B, Keamanan, Klinik]
+- pop Lab B, Keamanan, Klinik -> tidak ada tetangga baru.
+BFS: Lobby, Akademik, Lab A, Aula, Perpustakaan, Lab B, Keamanan, Klinik.
+
+DFS dari Lobby: Lobby -> Akademik -> Aula -> Keamanan -> Klinik -> Lab B -> Lab A (semua tetangga Lab A sudah dikunjungi, backtrack) -> kembali ke Lab B, Klinik -> Perpustakaan -> selesai.
+DFS: Lobby, Akademik, Aula, Keamanan, Klinik, Lab B, Lab A, Perpustakaan.
+
+Keduanya menjangkau 8 ruangan, tetapi urutannya berbeda (BFS per lapis, DFS mendalam).
+
+---
+Cari rute dengan jumlah koridor paling sedikit dari Lobby ke Keamanan.
+Jawaban 4
+Level BFS: Lobby 0; Akademik, Lab A 1; Aula, Perpustakaan, Lab B 2; Keamanan, Klinik 3.
+Parent: Keamanan <- Aula <- Akademik <- Lobby.
+Rute dengan koridor paling sedikit: Lobby -> Akademik -> Aula -> Keamanan = 3 koridor (waktu 2+5+2 = 9 menit).
+Rute 3 koridor ini satu-satunya; alternatif lain minimal 4 koridor (Lobby-Akademik-Perpustakaan-Klinik-Keamanan atau Lobby-Lab A-Lab B-Klinik-Keamanan).
+
+---
+Cari rute dengan waktu tempuh minimum menggunakan Dijkstra; tampilkan tabel dist dan parent setiap iterasi.
+Jawaban 5
+Dijkstra dari Lobby (dist urutan: Lobby, Akademik, Lab A, Lab B, Perpus, Aula, Klinik, Keamanan):
+Init: 0, inf, inf, inf, inf, inf, inf, inf
+1. pilih Lobby(0): Akademik=2 (p Lobby), Lab A=4 (p Lobby)  -> 0, 2, 4, inf, inf, inf, inf, inf
+2. pilih Akademik(2): Perpus=5 (p Akademik), Aula=7 (p Akademik)  -> 0, 2, 4, inf, 5, 7, inf, inf
+3. pilih Lab A(4): Lab B=6 (p Lab A)  -> 0, 2, 4, 6, 5, 7, inf, inf
+4. pilih Perpus(5): Klinik=9 (p Perpus)  -> 0, 2, 4, 6, 5, 7, 9, inf
+5. pilih Lab B(6): Klinik via Lab B = 6+3 = 9, tidak < 9 -> tetap  -> sama
+6. pilih Aula(7): Keamanan=9 (p Aula)  -> 0, 2, 4, 6, 5, 7, 9, 9
+7. pilih Keamanan(9): Klinik via Keamanan = 10, tidak membaik.
+8. pilih Klinik(9): tidak ada perbaikan.
+
+Hasil akhir: Lobby 0, Akademik 2, Lab A 4, Perpus 5, Lab B 6, Aula 7, Klinik 9, Keamanan 9.
+Parent: Akademik<-Lobby, Lab A<-Lobby, Perpus<-Akademik, Aula<-Akademik, Lab B<-Lab A, Klinik<-Perpus, Keamanan<-Aula.
+Rute minimum Lobby -> Keamanan: Lobby -> Akademik -> Aula -> Keamanan, waktu 9 menit.
+Pembanding: lewat Perpus-Klinik = 2+3+4+1 = 10; lewat Lab A-Lab B-Klinik = 4+2+3+1 = 10.
+
+---
+Tulis pseudocode sebelum Python, kemudian implementasikan dan bandingkan expected dengan actual result.
+Jawaban 6
+Pseudocode (Dijkstra + rekonstruksi jalur):
+DIJKSTRA(graph, source):
+    dist[semua] <- inf; parent[semua] <- None; dist[source] <- 0
+    heap <- [(0, source)]
+    WHILE heap tidak kosong:
+        (cost, u) <- ambil biaya minimum
+        IF cost > dist[u]: CONTINUE
+        FOR (v, w) IN graph[u]:
+            IF cost + w < dist[v]:
+                dist[v] <- cost + w; parent[v] <- u; push (dist[v], v)
+    RETURN dist, parent
+Rekonstruksi: mulai dari tujuan, ikuti parent sampai None, lalu balik urutannya.
+
+Implementasi Python (memakai fungsi dijkstra dan bfs dari modul):
+corridors = [("Lobby","Akademik",2),("Lobby","Lab A",4),("Akademik","Perpustakaan",3),
+             ("Akademik","Aula",5),("Lab A","Lab B",2),("Lab B","Klinik",3),
+             ("Perpustakaan","Klinik",4),("Aula","Keamanan",2),("Klinik","Keamanan",1)]
+g = {}
+for a, b, w in corridors:
+    g.setdefault(a, {})[b] = w
+    g.setdefault(b, {})[a] = w
+path, cost = dijkstra(g, "Lobby", "Keamanan")
+
+Expected vs actual (sudah dijalankan):
+- Dijkstra: expected Lobby -> Akademik -> Aula -> Keamanan, 9 menit; actual sama.
+- BFS: expected [Lobby, Akademik, Lab A, Aula, Perpustakaan, Lab B, Keamanan, Klinik]; actual sama.
+- DFS: expected [Lobby, Akademik, Aula, Keamanan, Klinik, Lab B, Lab A, Perpustakaan]; actual sama.
+
+---
+Rancang kasus edge yang hilang dan tunjukkan bug serta regression test.
+Jawaban 7
+Kasus edge hilang: koridor Klinik-Keamanan hanya dicatat satu arah (Klinik punya Keamanan, tetapi daftar Keamanan tidak berisi Klinik: "Keamanan": {"Aula": 2}).
+Gejala: dijkstra(g, "Keamanan", "Klinik") mengembalikan 14 menit lewat Keamanan -> Aula -> Akademik -> Perpustakaan -> Klinik, padahal koridor langsung hanya 1 menit. Program tidak error, tetapi hasilnya salah dan bergantung pada arah mulai (dari Klinik ke Keamanan hasilnya 1).
+Akar masalah: edge undirected tidak dicatat di kedua daftar tetangga.
+Perbaikan: tambahkan "Klinik": 1 pada daftar Keamanan (atau bangun graph dengan loop yang menambah dua arah sekaligus).
+Regression test:
+- for u in g: for v in g[u]: assert u in g[v] and g[u][v] == g[v][u]
+- assert dijkstra(g, "Keamanan", "Klinik") == (["Keamanan", "Klinik"], 1)
+- assert dijkstra(g, "Klinik", "Keamanan")[1] == dijkstra(g, "Keamanan", "Klinik")[1]
+
+---
+Jelaskan Big-O berdasarkan V dan E serta mengapa hasil BFS dan Dijkstra dapat berbeda.
+Jawaban 8
+Big-O (V = 8, E = 9):
+- BFS dan DFS dengan adjacency list: waktu O(V+E) = sekitar 17 operasi dasar; ruang tambahan O(V) (visited, queue/stack, order).
+- Dijkstra dengan min-heap: waktu O((V+E) log V); ruang O(V+E). Cocok karena semua bobot non-negatif.
+
+Mengapa hasil BFS dan Dijkstra bisa berbeda: BFS menghitung JUMLAH edge, Dijkstra menghitung TOTAL BOBOT. Contoh umum pada modul: A ke D, BFS memberi A-B-D (2 edge, biaya 7), Dijkstra memberi A-C-B-D (3 edge, biaya 6).
+Pada data koridor ini, kebetulan keduanya memberi rute yang sama untuk Lobby ke Keamanan (Lobby-Akademik-Aula-Keamanan; 3 koridor dan 9 menit). Perbedaan muncul bila bobot diubah: jika Akademik-Aula menjadi 9, BFS tetap memilih rute 3 koridor (biaya 13), sedangkan Dijkstra memilih Lobby-Akademik-Perpustakaan-Klinik-Keamanan (4 koridor, 10 menit).
+
+---
+Template jawaban — Problem & model
+Template - Problem & model (kasus Koridor Gedung Kampus)
+- Tujuan sistem: menentukan ruang yang dapat dijangkau dari Lobby, rute dengan koridor paling sedikit, dan rute waktu tempuh minimum ke Keamanan.
+- Vertex: Lobby, Akademik, Lab A, Lab B, Perpustakaan, Aula, Klinik, Keamanan (8).
+- Edge: 9 koridor (daftar pada kasus).
+- Asumsi arah: undirected (koridor dua arah), sehingga tiap edge dicatat dua kali.
+- Arti bobot: waktu tempuh dalam menit, non-negatif, data sintetis.
+- Input: edge list + bobot, sumber Lobby, tujuan Keamanan. Output: jalur dan total.
+
+---
+Template jawaban — Trace & expected output
+Template - Trace & expected output
+- BFS (queue): [Lobby] -> [Akademik, Lab A] -> [Lab A, Aula, Perpus] -> [Aula, Perpus, Lab B] -> [Perpus, Lab B, Keamanan] -> [Lab B, Keamanan, Klinik] -> kosong.
+  Order: Lobby, Akademik, Lab A, Aula, Perpustakaan, Lab B, Keamanan, Klinik.
+- DFS (stack rekursi): Lobby, Akademik, Aula, Keamanan, Klinik, Lab B, Lab A (lalu backtrack), Perpustakaan.
+- Dijkstra: dist akhir Lobby 0, Akademik 2, Lab A 4, Perpus 5, Lab B 6, Aula 7, Klinik 9, Keamanan 9.
+  Parent Keamanan <- Aula <- Akademik <- Lobby.
+- Expected: jalur Lobby -> Akademik -> Aula -> Keamanan; 3 koridor; 9 menit.
+
+---
+Template jawaban — Pengujian & analisis
+Template - Pengujian & analisis
+Test case:
+1. Normal: Lobby -> Keamanan, expected (Lobby, Akademik, Aula, Keamanan), 9. Actual: sama.
+2. Tujuan tidak terhubung (tambahkan ruang "Gudang" tanpa koridor): expected (None, inf).
+3. Satu vertex: {"Lobby": {}} start = goal = Lobby, expected ([Lobby], 0).
+4. Regression edge hilang: assert simetri adjacency; Keamanan -> Klinik = 1.
+Actual vs expected: seluruh hasil pada kasus utama cocok setelah kode dijalankan.
+Big-O: BFS/DFS O(V+E); Dijkstra O((V+E) log V).
+Bug dan perbaikan: edge satu arah menghasilkan 14 bukan 1 -> tambahkan edge balik; visited terlambat memunculkan node ganda -> tandai saat enqueue.
+Analisis: BFS meminimalkan jumlah koridor, Dijkstra meminimalkan menit; pada data ini keduanya sama, tetapi tidak dijamin sama pada data lain.

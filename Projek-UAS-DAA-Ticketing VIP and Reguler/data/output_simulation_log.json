@@ -22,7 +22,7 @@
         "starvation_violations": 0,
         "seat_utilization_pct": 85.0,
         "jains_fairness_index": 1.0,
-        "runtime_ms": 0.623
+        "runtime_ms": 0.842
       },
       "baseline_single_fifo_metrics": {
         "total_kloter": 2,
@@ -33,7 +33,7 @@
         "starvation_violations": 0,
         "seat_utilization_pct": 85.0,
         "jains_fairness_index": 1.0,
-        "runtime_ms": 2.027
+        "runtime_ms": 0.372
       },
       "batch_logs": [
         {
@@ -221,7 +221,7 @@
         "starvation_violations": 0,
         "seat_utilization_pct": 85.0,
         "jains_fairness_index": 0.9648,
-        "runtime_ms": 1.047
+        "runtime_ms": 0.385
       },
       "baseline_single_fifo_metrics": {
         "total_kloter": 4,
@@ -232,7 +232,7 @@
         "starvation_violations": 0,
         "seat_utilization_pct": 85.0,
         "jains_fairness_index": 0.9648,
-        "runtime_ms": 1.016
+        "runtime_ms": 0.406
       },
       "batch_logs": [
         {

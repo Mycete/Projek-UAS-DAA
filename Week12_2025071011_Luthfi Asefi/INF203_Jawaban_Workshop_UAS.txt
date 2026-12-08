@@ -1,0 +1,581 @@
+INF203 — WORKSHOP PERSIAPAN PROJECT UAS
+Deteksi Transaksi Digital Mencurigakan Berbasis Graph dan Analisis Pola
+Tanggal ekspor: 23/11/2026, 11.54.34
+
+
+IDENTITAS KELOMPOK
+Kelompok / kelas: Kelompok 12 / INF203 DAA
+Anggota dan NIM: Luthfi Asefi - 2025071011
+
+0. BRIEF — MEMAHAMI KASUS
+Jawaban dan pemahaman awal: 1. Pemilik masalah dan keputusan yang dibantu
+
+Pemilik masalah adalah manajer operasional wahana taman hiburan yang bertugas menjadwalkan keberangkatan pengunjung pada setiap kloter kereta wahana berkapasitas 10 kursi. Keputusan yang dibantu adalah menentukan komposisi penumpang VIP dan Reguler pada setiap keberangkatan agar pemegang tiket VIP tetap mendapatkan prioritas layanan, namun pengunjung tiket Reguler tidak mengalami penundaan berlarut-larut (starvation).
+
+
+
+2. Kondisi yang memicu intervensi dan kerugian jika aturan salah ditetapkan
+
+Antrean perlu diintervensi melalui Mode Keadilan ketika pengunjung Reguler tertahan secara berturut-turut hingga mencapai batas thresholdAging sebanyak 3 kloter. Apabila sistem menerapkan prioritas VIP mutlak (strict priority), antrean Reguler akan mengalami starvation, misalnya harus menunggu hingga 6 kloter pada skenario 50 VIP dan 10 Reguler, sehingga menurunkan kepuasan pengunjung umum. Sebaliknya, jika sistem hanya menggunakan antrean FIFO tunggal tanpa prioritas, nilai tambah tiket VIP hilang, dan tanpa mekanisme pengalihan kursi (cross-filling), kursi kosong akan terbuang saat salah satu antrean habis.
+
+
+
+3. Pemisahan fakta dan dugaan pada dataset sintetis
+
+Fakta pada sistem: Setiap wahana memiliki kapasitas tetap K = 10 kursi per kloter, pembagian kuota normal sebesar 70 persen VIP (7 kursi) dan 30 persen Reguler (3 kursi), serta batas penundaan maksimal thresholdAging = 3. Pada simulasi uji bertahap terdapat 25 pengunjung VIP dan 10 pengunjung Reguler.
+
+Dugaan operasional: Pembatasan tunda maksimal 3 kloter disertai alokasi penuh 100 persen untuk Reguler saat mode aging aktif mampu mencegah starvation tanpa mengorbankan kecepatan layanan secara keseluruhan.
+
+1. FORMULASI MASALAH
+Input: data apa yang dibutuhkan?: Daftar data objek Pengunjung yang memuat atribut id, nama, tipeTiket (VIP atau REGULER), waktuMasuk, dan priorityScore, serta parameter konfigurasi sistem berupa kapasitasWahana (10), rasioVip (7), rasioReguler (3), dan thresholdAging (3).
+Output: apa yang dihasilkan sistem?: Daftar penumpang (keretaWahana, maksimal K orang) yang diberangkatkan pada setiap kloter, status mode penjadwalan yang aktif (MODE NORMAL atau MODE KEADILAN), rincian jumlah penumpang VIP dan Reguler yang terangkut, sisa antrean masing-masing jalur, serta nilai terbaru agingCounter.
+Objective: masalah apa yang diselesaikan?: Merancang sistem penjadwalan antrean Dual-Queue (Min-Heap VIP dan FIFO Reguler) berbasis algoritma Aging untuk mencegah starvation pada pengunjung Reguler, memaksimalkan keterisian kursi kereta melalui cross-filling, dan menjaga efisiensi waktu eksekusi pada skala pengunjung yang besar.
+Constraints dan asumsi: a. Kapasitas maksimum per keberangkatan wahana adalah K = 10 kursi.
+
+b. Pada kondisi normal (agingCounter kurang dari 3), kuota kursi dibagi 7 VIP banding 3 Reguler.
+
+c. Saat agingCounter lebih besar atau sama dengan 3, sistem wajib mengaktifkan Mode Keadilan dengan mengalokasikan 100 persen kapasitas kursi (10 kursi) untuk Reguler, mengatur jatah VIP menjadi 0, dan mereset agingCounter menjadi 0.
+
+d. Apabila salah satu antrean habis sebelum kuota kursinya terpenuhi, sisa kursi kosong otomatis dialihkan untuk mengangkut pengunjung dari antrean lainnya (cross-filling).
+
+e. Pada antrean VIP (Min-Heap), nilai priorityScore terkecil memiliki prioritas tertinggi; apabila skor sama, pengunjung dengan waktuMasuk lebih awal dilayani lebih dulu.
+Definisikan V, E, dan n pada dataset: a. N (n): Total jumlah pengunjung yang masuk ke dalam sistem antrean (gabungan pengunjung VIP dan Reguler). Pada simulasi bertahap N = 35, sedangkan pada pengujian skala besar N diuji pada ukuran 100, 1.000, 10.000, dan 50.000.
+
+b. K: Kapasitas maksimal kursi kereta wahana per satu kloter keberangkatan, yaitu K = 10.
+
+c. Variabel state: agingCounter (angka pencacah berapa kali antrean Reguler masih menyisakan pengunjung tertahan setelah keberangkatan kloter, bernilai awal 0) dan nomorKloter.
+Aturan atau indikator yang ingin diperiksa: a. Evaluasi Keadilan (Aging Check): Memeriksa apakah agingCounter sudah mencapai atau melebihi thresholdAging (3) sebelum pengisian kursi dimulai.
+
+b. Pengalihan Kursi (Cross-Filling): Memeriksa apakah masih terdapat kursi kosong di kereta sementara salah satu jalur antrean masih memiliki pengunjung.
+
+c. Pembaruan Status (State Update): Memeriksa apakah antrean Reguler masih menyisakan pengunjung setelah kloter berangkat untuk menaikkan agingCounter sebesar 1 atau meresetnya kembali menjadi 0.
+Gambarkan atau jelaskan representasi adjacency list untuk graph berarah: a. Node Pengunjung: Direpresentasikan sebagai Class atau Struct yang menyimpan id, nama, tipeTiket, waktuMasuk, dan priorityScore dengan kompleksitas akses O(1).
+
+b. Antrean VIP: Direpresentasikan sebagai Priority Queue atau Min-Heap menggunakan modul heapq yang terurut berdasarkan pasangan priorityScore dan waktuMasuk dengan kompleksitas O(log n).
+
+c. Antrean Reguler: Direpresentasikan sebagai Standard Queue berprinsip FIFO menggunakan collections.deque dengan kompleksitas O(1).
+
+d. Kereta Wahana: Direpresentasikan sebagai Dynamic List yang menampung maksimal K penumpang per kloter dengan kompleksitas O(1).
+
+e. Variabel State: Direpresentasikan sebagai tipe data Integer untuk menyimpan konfigurasi kapasitas, rasio kursi, dan nilai agingCounter dengan kompleksitas O(1).
+Jelaskan mengapa sebuah akun yang terhubung belum tentu terlibat fraud: Penundaan antrean Reguler selama 1 hingga 2 kloter merupakan konsekuensi wajar dari pembagian rasio layanan 7 banding 3 ketika arus kedatangan VIP sedang padat. Kondisi tersebut baru berubah menjadi masalah keadilan (starvation) apabila sistem tidak memiliki batas waktu tunda maksimal (thresholdAging) yang menjamin antrean Reguler tetap terlayani secara berkala.
+
+2. PEMILIHAN ALGORITMA DAN JUSTIFIKASI
+s2-bfs: Potensi kegunaan: Menelusuri keterjangkauan simpul dan jarak langkah (hop) terpendek secara melebar pada struktur data graf.
+Keputusan dan alasan: Tidak dipilih (Ditolak). Permasalahan antrean wahana tidak memodelkan hubungan jaringan antar-simpul (graf), melainkan penjadwalan dinamis pengunjung berdasarkan tipe tiket VIP dan waktu kedatangan Reguler ke dalam kereta berkapasitas K sama dengan 10 kursi. Penelusuran melebar per lapisan graf tidak relevan untuk memilih penumpang per kloter.
+s2-dfs: Potensi kegunaan: Menelusuri jalur graf secara mendalam dan mendeteksi siklus berarah.
+Keputusan dan alasan: Tidak dipilih (Ditolak). Sistem antrean wahana tidak membutuhkan deteksi siklus ataupun penelusuran cabang rekursif ke kedalaman graf. Jika dipaksakan, prinsip LIFO pada DFS justru melanggar aturan keadilan waktu kedatangan (FCFS) pada pengunjung Reguler.
+s2-sort: Potensi kegunaan: Mengurutkan data pengunjung berdasarkan skor prioritas atau waktu kedatangan.
+Keputusan dan alasan: Diadaptasi menjadi Priority Queue (Min-Heap) untuk jalur VIP, dan tidak diperlukan pada jalur Reguler. Mengurutkan ulang seluruh antrean di setiap kloter menggunakan algoritma sorting penuh memakan waktu O(n log n) secara berulang. Sebagai gantinya, jalur VIP memakai struktur Min-Heap untuk menjaga urutan prioritas dalam O(log n) per operasi, sedangkan jalur Reguler sudah terurut alami berdasarkan waktu masuk menggunakan Standard Queue FIFO dalam O(1).
+s2-search: Potensi kegunaan: Mencari data pengunjung tertentu berdasarkan ID atau menyaring pengunjung sesuai kriteria tiket.
+Keputusan dan alasan: Opsional atau perluasan. Dapat ditambahkan apabila petugas perlu melacak posisi antrean seorang pengunjung berdasarkan ID, namun bukan algoritma utama untuk penjadwalan keberangkatan kloter dan pencegahan starvation.
+
+Arsitektur Pengganti yang Dipilih: Sebagai pengganti algoritma graf (BFS dan DFS), sistem ini mengombinasikan Min-Heap (Priority Queue) untuk antrean VIP, Standard Queue (FIFO) untuk antrean Reguler, serta Algoritma Aging dan Cross-Filling untuk mengatur alokasi kursi kereta.
+Bandingkan BFS vs DFS: struktur data, output, keterbatasan, dan kompleksitas: Struktur data: BFS menggunakan antrean Queue berprinsip FIFO (First-In, First-Out) untuk menyimpan simpul yang akan dikunjungi; DFS menggunakan Stack berprinsip LIFO (Last-In, First-Out) atau tumpukan rekursi (call stack) beserta penanda status kunjungan (WHITE, GRAY, BLACK).
+
+Output: BFS menghasilkan urutan kunjungan per lapisan (level-order) dan jumlah hop minimum pada graf tak berbobot; DFS menghasilkan urutan penelusuran mendalam hingga ujung cabang sebelum mundur (backtrack) serta mampu mendeteksi siklus berarah (back edge).
+
+Keterbatasan: Keduanya dirancang khusus untuk struktur data graf atau pohon sehingga tidak cocok mengelola antrean dinamis yang membutuhkan pembaruan prioritas terus-menerus seperti jalur VIP wahana. Selain itu, BFS memakan memori lebih besar pada percabangan lebar, sedangkan DFS berisiko mengalami stack overflow pada kedalaman besar dan tidak menjamin jalur terpendek.
+
+Kompleksitas: Baik BFS maupun DFS memiliki kompleksitas waktu O(V + E) pada representasi adjacency list dan kompleksitas ruang O(V). Pada proyek antrean wahana, prinsip antrean FIFO dari BFS diadaptasi menjadi Standard Queue O(1) untuk jalur Reguler, sementara pengelolaan prioritas VIP ditangani oleh struktur pohon Min-Heap dalam waktu O(log n).
+Tentukan algoritma Sorting yang dipakai dan alasan pemilihannya: Pilihan: Pengurutan parsial berbasis Min-Heap (Heap-based Priority Queue) pada antrean VIP, disertai Insertion Sort apabila diperlukan pra-pengurutan log kedatangan pengunjung berdasarkan waktu masuk sebelum simulasi dimulai.   
+
+Alasan pemilihan: Pada operasional wahana, sistem tidak perlu mengurutkan seluruh N pengunjung sekaligus di setiap keberangkatan, melainkan cukup mengambil maksimal K sama dengan 10 penumpang terbaik per kloter. Struktur Min-Heap menjaga pengunjung VIP dengan kombinasi nilai priority_score dan waktu_masuk terkecil tetap berada di puncak dalam waktu O(log n) per operasi, sehingga kompleksitas per kloter cukup O(K log n) dibandingkan pengurutan penuh O(n log n) berulang. Adapun Insertion Sort dipilih untuk pra-pengurutan data awal karena sifatnya yang stabil (mempertahankan urutan ID pengunjung yang tiba bersamaan) dan berjalan dalam waktu linear O(n) pada data yang hampir terurut.  
+Jelaskan mengapa hasil ketiga algoritma tidak otomatis membuktikan fraud: Algoritma struktur data seperti BFS, DFS, maupun Sorting murni memproses urutan berdasarkan aturan matematis dan posisi elemen tanpa memahami konteks keadilan layanan di lapangan. Bahkan pada sistem antrean wahana sekalipun, penerapan pengurutan prioritas VIP (Min-Heap) saja tanpa aturan pembatas akan menimbulkan starvation, yaitu pengunjung Reguler tertunda hingga 6 kloter pada skenario 50 VIP dan 10 Reguler. Oleh karena itu, hasil algoritma wajib dikombinasikan dengan kebijakan operasional berupa Algoritma Aging (batas tunda thresholdAging sama dengan 3 kloter) dan mekanisme Cross-Filling agar seluruh pengunjung terlayani secara adil dan kursi kereta terisi optimal.
+
+3. DARI MASALAH → PSEUDOCODE → TRACE
+Pseudocode BFS (buatan sendiri): ALGORITHM Enqueue(pengunjung)
+
+    IF pengunjung.tipe_tiket == "VIP" THEN
+
+        HEAP_PUSH(antrean_vip, pengunjung)
+
+    ELSE
+
+        QUEUE_APPEND(antrean_reguler, pengunjung)
+
+    END IF
+
+END ALGORITHM
+
+
+
+ALGORITHM Proses_Kloter()
+
+    IF antrean_vip IS EMPTY AND antrean_reguler IS EMPTY THEN
+
+        RETURN NULL
+
+    END IF
+
+
+
+    kereta_wahana = []
+
+
+
+    // Tahap 2: Evaluasi Keadilan (Aging Check)
+
+    IF aging_counter >= threshold_aging THEN
+
+        mode = "MODE KEADILAN (100% REGULER)"
+
+        jatah_vip = 0
+
+        jatah_reguler = kapasitas_wahana
+
+        aging_counter = 0
+
+    ELSE
+
+        mode = "MODE NORMAL (7:3)"
+
+        jatah_vip = rasio_vip
+
+        jatah_reguler = rasio_reguler
+
+    END IF
+
+
+
+    // Tahap 3: Pengisian Kursi (Dispatching dan Cross-Filling)
+
+    WHILE jumlah_vip < jatah_vip AND antrean_vip IS NOT EMPTY DO
+
+        APPEND(kereta_wahana, HEAP_POP(antrean_vip))
+
+    END WHILE
+
+
+
+    WHILE jumlah_reguler < jatah_reguler AND antrean_reguler IS NOT EMPTY DO
+
+        APPEND(kereta_wahana, QUEUE_POPLEFT(antrean_reguler))
+
+    END WHILE
+
+
+
+    WHILE LEN(kereta_wahana) < kapasitas_wahana AND (antrean_vip NOT EMPTY OR antrean_reguler NOT EMPTY) DO
+
+        IF antrean_vip IS NOT EMPTY THEN
+
+            APPEND(kereta_wahana, HEAP_POP(antrean_vip))
+
+        ELSE
+
+            APPEND(kereta_wahana, QUEUE_POPLEFT(antrean_reguler))
+
+        END IF
+
+    END WHILE
+
+
+
+    // Tahap 4: Pembaruan Status (State Update)
+
+    IF LEN(antrean_reguler) > 0 THEN
+
+        aging_counter = aging_counter + 1
+
+    ELSE
+
+        aging_counter = 0
+
+    END IF
+
+
+
+    RETURN kereta_wahana
+
+END ALGORITHM
+
+
+bfsTable baris 1 kolom 1: 0
+bfsTable baris 1 kolom 2: Tidak ada (persiapan antrean masuk)
+bfsTable baris 1 kolom 3: VIP berisi 25 orang (VIP_1 s.d. VIP_25), Reguler berisi 10 orang (Reguler_1 s.d. Reguler_10)
+bfsTable baris 1 kolom 4: Kosong (0 pengunjung terangkut)
+bfsTable baris 2 kolom 1: 1
+bfsTable baris 2 kolom 2: Kloter 1 mengambil 7 VIP teratas (VIP_1 s.d. VIP_7) dan 3 Reguler terdepan (Reguler_1 s.d. Reguler_3)
+bfsTable baris 2 kolom 3: VIP tersisa 18 orang, Reguler tersisa 7 orang (agingCounter = 1)
+bfsTable baris 2 kolom 4: 10 pengunjung terlayani (7 VIP, 3 Reguler)
+bfsTable baris 3 kolom 1: 2
+bfsTable baris 3 kolom 2: Kloter 2 mengambil 7 VIP berikutnya (VIP_8 s.d. VIP_14) dan 3 Reguler berikutnya (Reguler_4 s.d. Reguler_6)
+bfsTable baris 3 kolom 3: VIP tersisa 11 orang, Reguler tersisa 4 orang (agingCounter = 2)
+bfsTable baris 3 kolom 4: 20 pengunjung terlayani (14 VIP, 6 Reguler)
+bfsTable baris 4 kolom 1: 3
+bfsTable baris 4 kolom 2: Kloter 3 mengambil 7 VIP berikutnya (VIP_15 s.d. VIP_21) dan 3 Reguler berikutnya (Reguler_7 s.d. Reguler_9)
+bfsTable baris 4 kolom 3: VIP tersisa 4 orang, Reguler tersisa 1 orang (agingCounter = 3, mencapai batas threshold)
+bfsTable baris 4 kolom 4: 30 pengunjung terlayani (21 VIP, 9 Reguler)
+bfsTable baris 5 kolom 1: 4
+bfsTable baris 5 kolom 2: Kloter 4 memprioritaskan 1 Reguler terakhir (Reguler_10) karena aging aktif
+bfsTable baris 5 kolom 3: VIP tersisa 4 orang, Reguler tersisa 0 orang (masih ada 9 kursi kosong di kereta)
+bfsTable baris 5 kolom 4: 31 pengunjung terlayani (21 VIP, 10 Reguler)
+bfsTable baris 6 kolom 1: 5
+bfsTable baris 6 kolom 2: Sisa 9 kursi kosong dialihkan (cross-filling) untuk mengambil 4 VIP terakhir (VIP_22 s.d. VIP_25)
+bfsTable baris 6 kolom 3: VIP tersisa 0 orang, Reguler tersisa 0 orang (agingCounter = 0)
+bfsTable baris 6 kolom 4: 35 pengunjung terlayani (25 VIP, 10 Reguler)
+bfsTable baris 7 kolom 1: 6
+bfsTable baris 7 kolom 2: Tidak ada (kedua antrean sudah kosong)
+bfsTable baris 7 kolom 3: Kosong (VIP = 0, Reguler = 0)
+bfsTable baris 7 kolom 4: Seluruh 35 pengunjung selesai diberangkatkan dalam 4 kloter
+Pseudocode DFS deteksi siklus: Penjelasan mengapa hanya memakai visited biasa tidak cukup untuk mendeteksi back edge (siklus penundaan)
+Penanda visited biasa hanya mencatat status biner apakah suatu kelompok antrean pernah diproses atau belum, sehingga tidak bisa membedakan apakah antrean Reguler sudah tuntas terlayani atau justru masih tertahan berulang kali akibat dominasi VIP. Dengan tiga status warna (WHITE berarti antrean belum masuk proses kloter, GRAY berarti antrean Reguler sedang berada dalam siklus penundaan aktif dan menaikkan agingCounter, sedangkan BLACK berarti antrean Reguler sudah dikosongkan tuntas atau Mode Keadilan telah dijalankan), sistem dapat mendeteksi back edge saat penundaan mencapai thresholdAging = 3 sehingga siklus starvation langsung diputus.
+
+ALGORITHM Deteksi_Siklus_Starvation(daftar_kloter, threshold_aging)
+FOR EACH kloter IN daftar_kloter DO
+state[kloter] <- WHITE
+END FOR
+aging_counter <- 0
+
+FOR EACH kloter IN daftar_kloter DO
+    IF state[kloter] == WHITE THEN
+        Jalankan_Evaluasi_State(kloter)
+    END IF
+END FOR
+PROCEDURE Jalankan_Evaluasi_State(kloter)
+state[kloter] <- GRAY
+IF aging_counter >= threshold_aging THEN
+// Back edge siklus starvation terdeteksi
+Aktifkan_Mode_Keadilan_100_Persen_Reguler()
+aging_counter <- 0
+state[kloter] <- BLACK
+ELSE
+Jalankan_Mode_Normal_7_Banding_3()
+IF sisa_antrean_reguler > 0 THEN
+aging_counter <- aging_counter + 1
+// Tetap GRAY karena siklus penundaan reguler masih aktif
+ELSE
+aging_counter <- 0
+state[kloter] <- BLACK
+END IF
+END IF
+END PROCEDURE
+dfsTable baris 1 kolom 1: 1
+dfsTable baris 1 kolom 2: Semua kloter
+dfsTable baris 1 kolom 3: Stack kosong, semua kloter berstatus WHITE, agingCounter = 0
+
+dfsTable baris 1 kolom 4: Sistem siap memantau potensi siklus penundaan antrean Reguler
+dfsTable baris 2 kolom 1: 2
+dfsTable baris 2 kolom 2: Kloter 1
+dfsTable baris 2 kolom 3: Stack [Kloter 1], Kloter 1 berubah WHITE ke GRAY
+
+dfsTable baris 2 kolom 4: Perubahan / temuan: Mode Normal (7:3) berjalan; antrean Reguler masih sisa 7 orang sehingga agingCounter naik menjadi 1 (belum mencapai batas 3)
+dfsTable baris 3 kolom 1: 3
+dfsTable baris 3 kolom 2: Kloter 2
+dfsTable baris 3 kolom 3: Stack [Kloter 1, Kloter 2], Kloter 2 berstatus GRAY
+dfsTable baris 3 kolom 4: Mode Normal (7:3) berjalan; antrean Reguler masih sisa 4 orang sehingga agingCounter naik menjadi 2
+dfsTable baris 4 kolom 1: 4
+dfsTable baris 4 kolom 2: Kloter 3
+dfsTable baris 4 kolom 3: Stack [Kloter 1, Kloter 2, Kloter 3], Kloter 3 berstatus GRAY
+
+dfsTable baris 4 kolom 4: Perubahan / temuan: Mode Normal (7:3) berjalan; antrean Reguler masih sisa 1 orang sehingga agingCounter naik menjadi 3
+dfsTable baris 5 kolom 1: 5
+dfsTable baris 5 kolom 2: Kloter 4
+dfsTable baris 5 kolom 3: Stack [Kloter 1, Kloter 2, Kloter 3, Kloter 4], agingCounter = 3 pada node GRAY
+
+dfsTable baris 5 kolom 4: Kondisi agingCounter >= 3 terdeteksi (siklus starvation teridentifikasi). Mode Keadilan diaktifkan dengan jatah 100% Reguler dan agingCounter direset ke 0
+dfsTable baris 6 kolom 1: 6
+dfsTable baris 6 kolom 2: Kloter 4
+dfsTable baris 6 kolom 3: Kloter 4 selesai dan berubah menjadi BLACK
+
+dfsTable baris 6 kolom 4: 1 Reguler terakhir dan 4 VIP sisa (cross-filling) terangkut seluruhnya sehingga antrean kosong
+dfsTable baris 7 kolom 1: 7
+dfsTable baris 7 kolom 2: Tidak ada (stack kosong)
+dfsTable baris 7 kolom 3: Stack [], Kloter 1 s.d. Kloter 4 seluruhnya berstatus BLACK
+dfsTable baris 7 kolom 4: Siklus penundaan berhasil diputus dan seluruh pengunjung tuntas diberangkatkan tanpa starvation
+Pseudocode Sorting: ALGORITHM Heap_Insert_VIP(heap_vip, pengunjung_baru)
+APPEND(heap_vip, pengunjung_baru)
+idx <- LEN(heap_vip) - 1
+WHILE idx > 0 DO
+    parent <- (idx - 1) DIV 2
+    IF (heap_vip[idx].priority_score < heap_vip[parent].priority_score) OR
+       (heap_vip[idx].priority_score == heap_vip[parent].priority_score AND
+        heap_vip[idx].waktu_masuk < heap_vip[parent].waktu_masuk) THEN
+        SWAP(heap_vip[idx], heap_vip[parent])
+        idx <- parent
+    ELSE
+        BREAK
+    END IF
+END WHILE
+RETURN heap_vip
+END ALGORITHM
+sortTable baris 1 kolom 1: Tahap 1 - Masuk VIP_1 dengan priority_score 3 dan waktu_masuk 1
+sortTable baris 1 kolom 2: Antrean VIP kosong
+sortTable baris 1 kolom 3: Masukkan VIP_1 ke indeks 0 sebagai akar Min-Heap
+sortTable baris 1 kolom 4: VIP_1 skor 3 waktu 1
+sortTable baris 2 kolom 1: Tahap 2 - Masuk VIP_2 dengan priority_score 1 dan waktu_masuk 2
+sortTable baris 2 kolom 2: VIP_1 skor 3 waktu 1
+sortTable baris 2 kolom 3: Sisipkan VIP_2 di indeks 1 lalu tukar posisi dengan VIP_1 di indeks 0 karena skor 1 lebih kecil dari skor 3
+sortTable baris 2 kolom 4: VIP_2 skor 1 waktu 2, VIP_1 skor 3 waktu 1
+sortTable baris 3 kolom 1: Tahap 3 - Masuk VIP_3 dengan priority_score 2 dan waktu_masuk 3
+sortTable baris 3 kolom 2: VIP_2 skor 1 waktu 2, VIP_1 skor 3 waktu 1
+sortTable baris 3 kolom 3: Sisipkan VIP_3 di indeks 2 sebagai anak kanan akar dan pertahankan posisi karena skor 2 lebih besar dari skor akar 1
+sortTable baris 3 kolom 4: VIP_2 skor 1 waktu 2, VIP_1 skor 3 waktu 1, VIP_3 skor 2 waktu 3
+sortTable baris 4 kolom 1: Tahap 4 - Masuk VIP_4 dengan priority_score 1 dan waktu_masuk 1
+sortTable baris 4 kolom 2: VIP_2 skor 1 waktu 2, VIP_1 skor 3 waktu 1, VIP_3 skor 2 waktu 3
+sortTable baris 4 kolom 3: VIP_4 di indeks 3, tukar dengan induk VIP_1 di indeks 1 karena skor 1 lebih kecil dari 3, lalu tukar dengan akar VIP_2 di indeks 0 karena skor sama 1 tetapi waktu masuk 1 lebih awal dari 2
+sortTable baris 4 kolom 4: VIP_4 skor 1 waktu 1, VIP_2 skor 1 waktu 2, VIP_3 skor 2 waktu 3, VIP_1 skor 3 waktu 1
+Refleksi: apa perbedaan penelusuran graph, deteksi siklus, dan pengurutan transaksi?: Penelusuran melebar (konsep BFS dan FIFO) berfokus pada keterjangkauan dan pemrosesan bertahap per lapisan kloter sesuai urutan kedatangan. Deteksi siklus (konsep DFS dengan tiga status warna dan Algoritma Aging) berfokus pada pemantauan riwayat state untuk mendeteksi pengulangan penundaan yang berpotensi menjadi starvation dan memutusnya secara otomatis. Sementara itu, pengurutan prioritas (Min-Heap) berfokus pada pemeringkatan nilai atribut pengunjung (kombinasi priority_score dan waktu_masuk) secara dinamis dalam waktu logaritmik agar kandidat prioritas tertinggi selalu siap diberangkatkan di setiap kloter.
+
+4. IMPLEMENTASI PYTHON — LENGKAPI TODO
+Tempel kode hasil implementasi atau tautan notebook: https://colab.research.google.com/drive/1iO_dWjwHsZw25GEhscTuoUiHu29Ain5r?usp=sharing
+Jelaskan fungsi tiap blok dan variabel state penting: 1. Blok Import Pustaka Standar (heapq, collections.deque, time, random)
+Blok ini memuat modul bawaan Python tanpa pustaka eksternal tambahan. Modul heapq menyediakan operasi Priority Queue berbasis Min-Heap, deque menyediakan struktur antrean FIFO berkecepatan konstan, time digunakan untuk pengukuran durasi eksekusi berpresisi tinggi, dan random digunakan untuk membangkitkan data pengunjung sintetis pada pengujian skala besar.
+
+2. Blok Struktur Data Node Pengunjung (class Pengunjung)
+Blok ini merepresentasikan entitas tiap individu pengunjung wahana dengan kompleksitas akses atribut sebesar O(1). Di dalamnya terdapat atribut penting yaitu id sebagai kode identitas pengunjung, nama sebagai nama pengunjung, tipe_tiket untuk membedakan kategori VIP atau REGULER, waktu_masuk sebagai urutan kedatangan, serta priority_score sebagai bobot prioritas kelas tiket VIP. Metode pembanding khusus lt mengatur aturan urutan pada Min-Heap agar nilai priority_score terkecil dilayani lebih dahulu, dan apabila nilainya sama, pengunjung dengan waktu_masuk lebih awal diprioritaskan.
+
+3. Blok Inisialisasi Sistem dan Variabel State (class SistemAntreanWahana)
+Blok ini mengelola dua jalur antrean yang terpisah serta menyimpan konfigurasi operasional wahana. Variabel struktur data dan state pentingnya meliputi:
+a. antrean_vip (list dengan modul heapq): berfungsi sebagai Priority Queue atau Min-Heap untuk menyimpan pengunjung kategori VIP dengan kompleksitas penyisipan dan pengambilan sebesar O(log n).
+b. antrean_reguler (collections.deque): berfungsi sebagai Standard Queue berprinsip First-In, First-Out (FIFO) untuk melayani pengunjung Reguler sesuai urutan kedatangan dengan kompleksitas O(1).
+c. kereta_wahana (list dinamis): berfungsi sebagai wadah sementara yang menampung maksimal K data pengunjung per keberangkatan kloter dengan kompleksitas akses dan penambahan O(1).
+d. kapasitas_wahana (integer, default 10): batas maksimal kursi yang tersedia pada setiap satu kloter keberangkatan kereta.
+e. rasio_vip (integer, default 7) dan rasio_reguler (integer, default 3): alokasi kuota kursi dalam kondisi normal, yaitu 70 persen untuk VIP dan 30 persen untuk Reguler.
+f. aging_counter (integer, nilai awal 0): penanda berapa kali antrean Reguler masih menyisakan pengunjung yang tertahan setelah keberangkatan kloter.
+g. threshold_aging (integer, default 3): batas penundaan maksimal sebelum sistem mengaktifkan Mode Keadilan untuk mencegah starvation.
+h. nomor_kloter (integer, nilai awal 0): pencacah urutan kloter keberangkatan wahana.
+
+4. Blok Tahap Masuk Antrean (metode enqueue)
+Blok ini menerima objek Pengunjung dan mengarahkannya ke struktur antrean yang sesuai berdasarkan nilai tipe_tiket. Jika bertipe VIP, objek dimasukkan ke dalam Min-Heap menggunakan heapq.heappush dalam waktu O(log n); jika bertipe REGULER, objek dimasukkan ke bagian paling belakang antrean FIFO menggunakan append dalam waktu O(1).
+
+5. Blok Pemrosesan Kloter (metode proses_kloter)
+Blok ini merupakan inti penjadwalan keberangkatan yang menjalankan tiga tahapan utama secara berurutan pada setiap kloter:
+a. Evaluasi Keadilan (Aging Check): memeriksa nilai aging_counter sebelum pengisian kursi dimulai. Jika aging_counter lebih besar atau sama dengan threshold_aging (3), sistem beralih ke Mode Keadilan dengan memberikan 100 persen kapasitas kursi kepada antrean Reguler, mengubah jatah VIP menjadi 0, serta mereset aging_counter kembali ke 0. Sebaliknya, jika masih di bawah batas, sistem menggunakan pembagian rasio normal 7 VIP dan 3 Reguler.
+b. Pengisian Kursi (Dispatching dan Cross-Filling): mengambil pengunjung dari antrean VIP menggunakan heapq.heappop dan dari antrean Reguler menggunakan popleft sesuai kuota masing-masing. Apabila salah satu antrean habis lebih awal sebelum kuota kursinya terpenuhi, mekanisme cross-filling otomatis mengalihkan sisa kursi kosong pada kereta untuk mengangkut pengunjung dari antrean lainnya agar kapasitas wahana terisi optimal.
+c. Pembaruan Status (State Update): mengevaluasi sisa antrean Reguler setelah kereta terisi. Jika masih terdapat pengunjung Reguler yang menunggu, nilai aging_counter ditambah 1; namun jika antrean Reguler berhasil dikosongkan seluruhnya, aging_counter direset menjadi 0. Di akhir metode, daftar penumpang kloter disalin sebagai keluaran dan wadah kereta_wahana dikosongkan menggunakan metode clear() untuk menyiapkan kloter berikutnya.
+
+5. Blok Pengujian Simulasi dan Benchmark (blok main)
+Blok ini menjalankan dua skenario pengujian otomatis. Demo 1 menguji simulasi bertahap untuk 25 pengunjung VIP dan 10 pengunjung Reguler guna memverifikasi transisi dari Mode Normal pada Kloter 1 hingga Kloter 3 menuju Mode Keadilan dan Cross-Filling pada Kloter 4. Demo 2 menguji skalabilitas performa algoritma menggunakan time.perf_counter() pada empat ukuran data pengunjung sintetis yaitu N sama dengan 100, 1.000, 10.000, dan 50.000 dengan pencetakan layar dimatikan (verbose=False) agar pengukuran waktu akurat.
+Catat output aktual setelah kode dijalankan: === DEMO 1: SIMULASI BERTAHAP (25 VIP + 10 REGULER) ===
+
+Kloter 1 | MODE NORMAL (7:3)
+  -> Terangkut : 7 VIP, 3 Reguler (Total: 10 kursi)
+  -> Sisa Antrean: 18 VIP, 7 Reguler | agingCounter = 1
+
+Kloter 2 | MODE NORMAL (7:3)
+  -> Terangkut : 7 VIP, 3 Reguler (Total: 10 kursi)
+  -> Sisa Antrean: 11 VIP, 4 Reguler | agingCounter = 2
+
+Kloter 3 | MODE NORMAL (7:3)
+  -> Terangkut : 7 VIP, 3 Reguler (Total: 10 kursi)
+  -> Sisa Antrean: 4 VIP, 1 Reguler | agingCounter = 3
+
+Kloter 4 | MODE KEADILAN (AGING ACTIVE 100% REGULER)
+  -> Terangkut : 4 VIP, 1 Reguler (Total: 5 kursi)
+  -> Sisa Antrean: 0 VIP, 0 Reguler | agingCounter = 0
+
+=== DEMO 2: PENGUJIAN EMPIRIS SKALA BESAR (ANALISIS BIG-O) ===
+Jumlah Pengunjung (N =   100) -> Waktu Eksekusi: 0.1067 ms
+Jumlah Pengunjung (N =  1000) -> Waktu Eksekusi: 2.0319 ms
+Jumlah Pengunjung (N = 10000) -> Waktu Eksekusi: 44.1913 ms
+Jumlah Pengunjung (N = 50000) -> Waktu Eksekusi: 204.1343 ms
+
+5. CORRECTNESS, BIG-O, DAN BENCHMARK
+Correctness: invariant/properti yang harus benar untuk BFS, DFS, dan Sorting: 1. Invariant Kapasitas dan Penelusuran Per Kloter (Konsep BFS dan FIFO Reguler): Setiap kali fungsi proses_kloter dipanggil selama minimal satu antrean tidak kosong, jumlah penumpang yang masuk ke dalam kereta_wahana selalu berada pada rentang 1 sampai K (dengan K sama dengan 10 kursi), dan antrean_reguler selalu mengeluarkan pengunjung dengan waktu_masuk paling awal terlebih dahulu sesuai prinsip First-In First-Out.
+
+2. Invariant Keadilan dan Pemutusan Siklus Penundaan (Konsep State DFS dan Algoritma Aging): Setiap kali sebuah kloter selesai diberangkatkan dan antrean_reguler masih menyisakan pengunjung, variabel aging_counter bertambah 1. Karena batas threshold_aging bernilai 3, dalam paling banyak 3 kloter berturut-turut kondisi aging_counter lebih besar atau sama dengan 3 pasti terpenuhi sehingga Mode Keadilan aktif memberikan 100 persen kursi kepada Reguler dan mereset aging_counter menjadi 0. Properti ini menjamin tidak ada pengunjung Reguler yang mengalami starvation selamanya.
+
+3. Invariant Pengurutan Prioritas (Konsep Sorting dan Min-Heap VIP): Pada setiap kondisi antrean VIP, elemen pada akar antrean_vip indeks 0 selalu merupakan pengunjung VIP dengan nilai priority_score terkecil, atau memiliki waktu_masuk paling awal apabila nilai priority_score sama.
+
+4. Terminasi Algoritma: Setiap pemanggilan proses_kloter pada antrean non-kosong pasti mengurangi total pengunjung di dalam sistem minimal 1 orang dan maksimal K orang, sehingga simulasi dijamin berhenti dalam paling banyak pembulatan ke atas N dibagi K kloter.
+Analisis kompleksitas waktu dan ruang; jelaskan V, E, n, dan struktur data: 1. Definisi Parameter: Dalam pemodelan sistem antrean wahana ini, parameter n (atau N) menyatakan total jumlah pengunjung yang masuk ke sistem antrean, sedangkan K menyatakan kapasitas maksimal kursi kereta wahana per satu keberangkatan kloter (K sama dengan 10). Parameter V dan E pada graf tidak digunakan secara langsung karena data pengunjung direpresentasikan dalam struktur antrean ganda, bukan simpul dan sisi graf.
+
+2. Struktur Data yang Digunakan:
+a. Node Pengunjung (Class Pengunjung): menyimpan atribut individu pengunjung dengan kompleksitas akses O(1).
+b. Antrean VIP (Priority Queue / Min-Heap menggunakan modul heapq): menjaga urutan skor prioritas VIP dengan kompleksitas penyisipan (heappush) dan pengambilan (heappop) sebesar O(log n).
+c. Antrean Reguler (Standard Queue menggunakan collections.deque): menjaga urutan kedatangan pengunjung Reguler dengan kompleksitas penyisipan (append) dan pengambilan (popleft) konstan O(1).
+d. Kereta Wahana (Dynamic List): menampung sementara maksimal K penumpang per kloter dengan kompleksitas akses dan penambahan O(1).
+
+3. Kompleksitas Waktu:
+a. Tahap Masuk Antrean (enqueue): O(log n) untuk pengunjung VIP dan O(1) untuk pengunjung Reguler.
+b. Tahap Keberangkatan per Kloter (proses_kloter): Kasus terburuk adalah O(K log n) apabila seluruh K kursi diisi dari Min-Heap VIP; kasus terbaik adalah O(K) apabila seluruh K kursi diisi dari antrean Reguler (FIFO) atau saat Mode Keadilan aktif.
+c. Keseluruhan Simulasi N Pengunjung: O(N log N) pada kasus terburuk dan O(N) pada kasus terbaik.
+
+4. Kompleksitas Ruang: O(N) untuk menyimpan seluruh objek Pengunjung di dalam antrean_vip dan antrean_reguler, ditambah ruang sementara sebesar O(K) untuk wadah kereta_wahana yang selalu dikosongkan setiap selesai satu kloter.
+benchTable baris 1 kolom 1: V atau n: 100
+benchTable baris 1 kolom 2: Tidak ada (bukan graph, kapasitas K sama dengan 10)
+benchTable baris 1 kolom 3: Dual-Queue (Min-Heap VIP dan FIFO Reguler) berbasis Aging
+benchTable baris 1 kolom 4: 0.1067
+benchTable baris 1 kolom 5: Total 100 pengunjung (10 kloter) selesai diproses dalam waktu sangat singkat di bawah 0,2 milidetik.
+benchTable baris 2 kolom 1: V atau n: 1000
+benchTable baris 2 kolom 2: Tidak ada (bukan graph, kapasitas K sama dengan 10)
+benchTable baris 2 kolom 3: Dual-Queue (Min-Heap VIP dan FIFO Reguler) berbasis Aging
+benchTable baris 2 kolom 4: 2.0319
+benchTable baris 2 kolom 5: Kenaikan input 10 kali lipat (100 kloter) hanya memakan waktu sekitar 2 milidetik.
+benchTable baris 3 kolom 1: V atau n: 10000
+benchTable baris 3 kolom 2: Tidak ada (bukan graph, kapasitas K sama dengan 10)
+benchTable baris 3 kolom 3: Dual-Queue (Min-Heap VIP dan FIFO Reguler) berbasis Aging
+benchTable baris 3 kolom 4: 44.1913
+benchTable baris 3 kolom 5: Pertumbuhan waktu untuk 1.000 kloter mengikuti pola logaritmik-linear O(N log N).
+benchTable baris 4 kolom 1: V atau n: 50000
+benchTable baris 4 kolom 2: Tidak ada (bukan graph, kapasitas K sama dengan 10)
+benchTable baris 4 kolom 3: Dual-Queue (Min-Heap VIP dan FIFO Reguler) berbasis Aging
+benchTable baris 4 kolom 4: 204.1343
+benchTable baris 4 kolom 5: Sebanyak 50.000 pengunjung (5.000 kloter) tuntas dijadwalkan dalam waktu sekitar 0,204 detik.
+benchTable baris 5 kolom 1: 
+benchTable baris 5 kolom 2: 
+benchTable baris 5 kolom 3: 
+benchTable baris 5 kolom 4: 
+benchTable baris 5 kolom 5: 
+benchTable baris 6 kolom 1: 
+benchTable baris 6 kolom 2: 
+benchTable baris 6 kolom 3: 
+benchTable baris 6 kolom 4: 
+benchTable baris 6 kolom 5: 
+benchTable baris 7 kolom 1: 
+benchTable baris 7 kolom 2: 
+benchTable baris 7 kolom 3: 
+benchTable baris 7 kolom 4: 
+benchTable baris 7 kolom 5: 
+benchTable baris 8 kolom 1: 
+benchTable baris 8 kolom 2: 
+benchTable baris 8 kolom 3: 
+benchTable baris 8 kolom 4: 
+benchTable baris 8 kolom 5: 
+benchTable baris 9 kolom 1: 
+benchTable baris 9 kolom 2: 
+benchTable baris 9 kolom 3: 
+benchTable baris 9 kolom 4: 
+benchTable baris 9 kolom 5: 
+benchTable baris 10 kolom 1: 
+benchTable baris 10 kolom 2: 
+benchTable baris 10 kolom 3: 
+benchTable baris 10 kolom 4: 
+benchTable baris 10 kolom 5: 
+benchTable baris 11 kolom 1: 
+benchTable baris 11 kolom 2: 
+benchTable baris 11 kolom 3: 
+benchTable baris 11 kolom 4: 
+benchTable baris 11 kolom 5: 
+benchTable baris 12 kolom 1: 
+benchTable baris 12 kolom 2: 
+benchTable baris 12 kolom 3: 
+benchTable baris 12 kolom 4: 
+benchTable baris 12 kolom 5: 
+Lingkungan pengujian: perangkat, OS, Python, pengulangan: Perangkat dan OS: Lingkungan cloud Google Colaboratory berbasis sistem operasi Linux dengan runtime standar CPU.
+Versi Python: Python 3 dengan pustaka bawaan standar (heapq, collections, time, dan random) tanpa ketergantungan pustaka eksternal.
+Pengulangan dan Pengukuran: Pengukuran durasi dilakukan menggunakan penghitung waktu berpresisi tinggi time.perf_counter() dengan parameter verbose diatur ke False agar operasi pencetakan teks ke layar tidak memengaruhi waktu eksekusi murni algoritma.
+Metode membangkitkan dataset dan kontrol eksperimen: Metode Membangkitkan Dataset: Dataset pengunjung sintetis dibangkitkan secara otomatis menggunakan modul random untuk empat tingkat skala ukuran yaitu N sama dengan 100, 1.000, 10.000, dan 50.000. Setiap pengunjung diberi probabilitas 70 persen sebagai pemegang tiket VIP dengan nilai priority_score acak antara 1 sampai 3, serta 30 persen sebagai pengunjung Reguler dengan nilai waktu_masuk berurutan dari 0 hingga N dikurangi 1.
+
+Kontrol Eksperimen: Seluruh parameter konfigurasi sistem dijaga konstan di setiap skenario pengujian, yaitu kapasitas_wahana sama dengan 10 kursi, rasio_vip sama dengan 7, rasio_reguler sama dengan 3, dan threshold_aging sama dengan 3 kloter. Blok pengukuran waktu hanya mencakup proses pemasukan seluruh data ke antrean (enqueue) dan pemrosesan kloter (proses_kloter) hingga kedua antrean habis.
+Interpretasi hasil empiris terhadap Big-O dan keterbatasan benchmark: Interpretasi Hasil Empiris terhadap Big-O: Hasil pengujian empiris terbukti sejalan dengan analisis kompleksitas teoretis O(N log N). Ketika jumlah pengunjung meningkat 5 kali lipat dari 10.000 menjadi 50.000, waktu eksekusi meningkat sekitar 4,62 kali lipat dari 44,1913 ms menjadi 204,1343 ms. Pertumbuhan yang landai ini membuktikan bahwa kombinasi Min-Heap O(log n) untuk jalur VIP dan Standard Queue FIFO O(1) untuk jalur Reguler mampu menjaga efisiensi pemrosesan skala besar tanpa lonjakan waktu kuadratik.
+
+Keterbatasan Benchmark: Pengujian pada kode notebook dijalankan satu kali per ukuran N pada lingkungan cloud bersama (Google Colab) tanpa menyertakan nilai median dari pengulangan multi-iterasi maupun pengaturan random seed tetap, sehingga angka runtime masih dapat sedikit berfluktuasi akibat beban CPU server. Selain itu, seluruh pengunjung dimasukkan ke dalam antrean sebelum keberangkatan kloter dimulai, sehingga belum mensimulasikan pola kedatangan dinamis secara real-time di tengah berjalannya kloter.
+Tautan atau keterangan grafik benchmark: Keterangan Grafik 1 (Perbandingan Waktu Tunggu Kloter pada Slide Presentasi): Pada skenario pengujian 50 pengunjung VIP dan 10 pengunjung Reguler dengan kapasitas K sama dengan 10 kursi, grafik batang menunjukkan bahwa metode Dual-Queue dengan Algoritma Aging (threshold sama dengan 3) berhasil menekan batas waktu tunggu maksimal antrean Reguler menjadi hanya 3 kloter (optimal), jauh lebih cepat dibandingkan metode Rasio Statis 7 banding 3 tanpa aging yang membutuhkan 4 kloter serta metode Strict Priority tanpa aging yang menahan pengunjung Reguler hingga 6 kloter.
+
+Keterangan Grafik 2 (Kurva Skalabilitas Runtime Empiris): Grafik garis hubungan antara jumlah pengunjung N pada sumbu horizontal (100, 1.000, 10.000, 50.000) terhadap waktu eksekusi dalam milidetik pada sumbu vertikal (0,1067 ms, 2,0319 ms, 44,1913 ms, 204,1343 ms) membentuk kurva yang tumbuh mendekati linear sesuai batas atas teoretis O(N log N).
+
+6. TESTING, EDGE CASE, DAN DEBUGGING
+testTable baris 1 kolom 1: Antrean kosong
+testTable baris 1 kolom 2: Memanggil metode proses_kloter() saat antrean_vip kosong dan antrean_reguler kosong
+testTable baris 1 kolom 3: Sistem mengembalikan nilai None tanpa menimbulkan error indeks maupun perulangan tanpa henti
+testTable baris 1 kolom 4: Sistem mengembalikan None dan berhenti dengan aman
+testTable baris 1 kolom 5: PASS
+testTable baris 2 kolom 1: Hanya antrean VIP yang terisi (Cross-Filling penuh ke jalur VIP)
+testTable baris 2 kolom 2: Memasukkan 15 pengunjung VIP dan 0 pengunjung Reguler dengan kapasitas_wahana 10 dan rasio normal 7 banding 3
+testTable baris 2 kolom 3: Sisa 3 kursi jatah Reguler dialihkan ke jalur VIP sehingga 10 VIP terangkut pada Kloter 1 dan aging_counter tetap bernilai 0
+testTable baris 2 kolom 4: Terangkut 10 VIP dan 0 Reguler dengan total 10 kursi, sisa 5 VIP, serta agingCounter bernilai 0
+testTable baris 2 kolom 5: PASS
+testTable baris 3 kolom 1: Hanya antrean Reguler yang terisi (Cross-Filling penuh ke jalur Reguler)
+testTable baris 3 kolom 2: Memasukkan 0 pengunjung VIP dan 15 pengunjung Reguler dengan kapasitas_wahana 10 dan rasio normal 7 banding 3
+testTable baris 3 kolom 3: Sisa 7 kursi jatah VIP dialihkan ke jalur Reguler sehingga 10 Reguler terangkut pada Kloter 1 dan aging_counter naik menjadi 1
+testTable baris 3 kolom 4: Sisa 7 kursi jatah VIP dialihkan ke jalur Reguler sehingga 10 Reguler terangkut pada Kloter 1 dan aging_counter naik menjadi 1
+testTable baris 3 kolom 5: PASS
+testTable baris 4 kolom 1: Aktivasi Mode Keadilan saat batas Aging tercapai
+testTable baris 4 kolom 2: Skenario Demo 1 dengan 25 VIP dan 10 Reguler, kapasitas 10, dan threshold_aging 3 saat memasuki Kloter 4
+testTable baris 4 kolom 3: Mode Keadilan 100 persen Reguler aktif, 1 Reguler terakhir diangkut lebih dulu, sisa 4 kursi diisi sisa VIP melalui cross-filling, dan aging_counter direset ke 0
+testTable baris 4 kolom 4: Kloter 4 menjalankan Mode Keadilan, mengangkut 4 VIP dan 1 Reguler dengan total 5 kursi, dan agingCounter kembali menjadi 0
+testTable baris 4 kolom 5: PASS
+testTable baris 5 kolom 1: Tie-breaking skor prioritas VIP yang sama
+testTable baris 5 kolom 2: Memasukkan VIP_A dengan priority_score 1 dan waktu_masuk 5 sebelum VIP_B dengan priority_score 1 dan waktu_masuk 2 ke dalam Min-Heap
+testTable baris 5 kolom 3: VIP_B keluar lebih dulu dari antrean_vip karena memiliki waktu_masuk lebih kecil
+testTable baris 5 kolom 4: Metode heappop mengeluarkan VIP_B terlebih dahulu baru kemudian VIP_A
+testTable baris 5 kolom 5: PASS
+testTable baris 6 kolom 1: Total sisa pengunjung kurang dari kapasitas kereta K
+testTable baris 6 kolom 2: Sisa antrean berjumlah 5 orang (4 VIP dan 1 Reguler) pada Kloter 4 saat kapasitas_wahana bernilai 10
+testTable baris 6 kolom 3: Kereta berangkat membawa seluruh 5 pengunjung tanpa error indeks dan kedua antrean menjadi kosong
+testTable baris 6 kolom 4: Total terangkut 5 kursi dan sisa antrean menjadi 0 VIP serta 0 Reguler
+testTable baris 6 kolom 5: PASS
+testTable baris 7 kolom 1: Pengosongan wadah kereta setelah keberangkatan kloter
+testTable baris 7 kolom 2: Memeriksa isi daftar sistem.kereta_wahana tepat setelah metode proses_kloter() selesai dieksekusi
+testTable baris 7 kolom 3: Panjang daftar kereta_wahana bernilai 0 sehingga siap menampung penumpang kloter berikutnya
+testTable baris 7 kolom 4: Panjang daftar kereta_wahana bernilai 0 setelah pemanggilan clear()
+testTable baris 7 kolom 5: PASS
+testTable baris 8 kolom 1: Input tipe tiket huruf kecil atau campuran
+testTable baris 8 kolom 2: Membuat objek Pengunjung dengan parameter tipe_tiket bernilai "vip" huruf kecil
+testTable baris 8 kolom 3: Atribut tipe_tiket dinormalisasi menjadi "VIP" sehingga pengunjung masuk ke antrean_vip
+testTable baris 8 kolom 4: Objek tersimpan sebagai VIP dan berhasil masuk ke Min-Heap antrean_vip
+testTable baris 8 kolom 5: PASS
+Gejala pada graph bersiklus: Saat fungsi reachable_bug dijalankan pada graf yang memiliki siklus berarah, program terjebak dalam perulangan tanpa henti (infinite loop) sehingga tidak pernah mencapai baris pengembalian hasil dan terus memenuhi memori antrean. Dalam konteks proyek SistemAntreanWahana, gejala kegagalan terminasi serupa akan muncul apabila pengunjung yang telah masuk ke kereta tidak dihapus dari struktur antrean (heappop atau popleft) atau variabel aging_counter tidak direset ke 0 setelah Mode Keadilan dijalankan, yang mengakibatkan perulangan kloter atau siklus starvation berjalan tanpa akhir.
+Root cause pada kode: Pada fungsi reachable_bug, himpunan visited tidak pernah diisi dengan simpul yang telah dikunjungi dan tidak terdapat pemeriksaan apakah tetangga sudah berada di dalam visited sebelum ditambahkan ke antrean. Akibatnya, simpul yang berada di dalam siklus terus dimasukkan kembali ke dalam queue secara berulang-ulang. Selain itu, penggunaan queue.pop(0) pada struktur list Python membutuhkan waktu O(n) karena menggeser seluruh elemen di belakangnya.
+Perbaikan kode dan alasannya: Perbaikan dilakukan dengan menambahkan kondisi pengecekan if node in visited lalu mencatat setiap simpul yang diproses menggunakan visited.add(node), serta memfilter tetangga dengan syarat if neighbor not in visited sebelum dimasukkan ke dalam antrean. Struktur antrean juga diganti menggunakan collections.deque dengan metode popleft() agar pengambilan elemen terdepan berjalan dalam waktu konstan O(1), selaras dengan penerapan deque pada antrean_reguler di proyek SistemAntreanWahana. Berikut kode perbaikannya:
+
+Perbaikan dilakukan dengan menambahkan kondisi pengecekan if node in visited lalu mencatat setiap simpul yang diproses menggunakan visited.add(node), serta memfilter tetangga dengan syarat if neighbor not in visited sebelum dimasukkan ke dalam antrean. Struktur antrean juga diganti menggunakan collections.deque dengan metode popleft() agar pengambilan elemen terdepan berjalan dalam waktu konstan O(1), selaras dengan penerapan deque pada antrean_reguler di proyek SistemAntreanWahana. Berikut kode perbaikannya:
+Regression test setelah perbaikan: Setelah perbaikan kode diterapkan, pengujian ulang dilakukan pada graf berarah yang memiliki siklus dan fungsi terbukti langsung berhenti dengan mengembalikan seluruh himpunan simpul yang dapat dijangkau tanpa infinite loop. Prinsip pengujian yang sama diterapkan pada proyek SistemAntreanWahana menggunakan skenario 25 pengunjung VIP dan 10 pengunjung Reguler, di mana setiap pemanggilan proses_kloter() memastikan pengunjung yang naik kereta langsung dikeluarkan dari antrean serta daftar kereta_wahana dikosongkan melalui clear(), sehingga seluruh 35 pengunjung tuntas diberangkatkan dalam 4 kloter dengan agingCounter kembali ke 0.
+
+7. MINI-PORTOFOLIO DAN KESIAPAN UAS
+01. Problem statement, input/output/objective/constraint: [x]
+02. Dataset sintetis dan dokumentasi: [x]
+03. Perbandingan kandidat dan justifikasi algoritma: [x]
+04. Pseudocode dan trace manual: [x]
+05. Source code Python dapat dijalankan: [x]
+06. Correctness dan Big-O: [x]
+07. Benchmark empat ukuran input serta grafik: [x]
+08. Minimal enam test case dan edge cases: [x]
+09. Debugging, root cause, regression test: [x]
+10. README dan cara menjalankan: [x]
+11. Laporan, grafik, rekomendasi engineering: [x]
+12. Slide, demo, kesiapan viva individual: [x]
+13. Revisi dan rencana publikasi sesuai soal resmi: [x]
+Catatan latihan viva dan pertanyaan yang belum bisa dijawab: Hal yang masih perlu dilatih sebelum sesi tanya jawab lisan tanpa membaca kode adalah menjelaskan alur transisi ganda pada Kloter 4 di Demo 1 secara runtut. Saat Kloter 4 dimulai dengan nilai agingCounter sama dengan 3, Mode Keadilan aktif dengan mengalokasikan 100 persen kursi untuk Reguler dan mereset agingCounter menjadi 0. Karena antrean Reguler hanya menyisakan 1 orang, pengunjung tersebut naik terlebih dahulu, lalu perulangan cross-filling otomatis mengambil alih sisa kursi kosong kereta untuk memberangkatkan 4 pengunjung VIP terakhir agar tidak ada kapasitas terbuang. Selain itu, perlu memperlancar penjelasan lisan mengenai aturan tie-breaking pada Min-Heap (nilai priority_score terkecil didahulukan, lalu waktu_masuk terkecil jika skor sama) serta perbedaan kompleksitas waktu kasus terburuk O(K log n) dan kasus terbaik O(K) per keberangkatan kloter
+Rekomendasi engineering berdasarkan minimal empat kriteria: Correctness dan Keadilan Layanan: Pertahankan kombinasi batas tunda thresholdAging bernilai 3 yang dipadukan dengan mekanisme cross-filling pada sistem antrean. Berdasarkan bukti simulasi perbandingan pada skenario 50 pengunjung VIP dan 10 pengunjung Reguler dengan kapasitas 10 kursi per kloter, kombinasi ini menekan batas waktu tunggu maksimal antrean Reguler menjadi hanya 3 kloter, jauh lebih cepat dibandingkan rasio statis 7 banding 3 tanpa aging yang membutuhkan 4 kloter serta strict priority tanpa aging yang menahan antrean Reguler hingga 6 kloter, sekaligus menjaga kursi kereta tetap terisi penuh selama antrean masih ada.
+
+Efisiensi Waktu: Pertahankan penggunaan struktur Min-Heap (modul heapq) untuk antrean VIP dan Standard Queue FIFO (collections.deque) untuk antrean Reguler dibandingkan melakukan pengurutan ulang penuh pada setiap keberangkatan kloter. Berdasarkan bukti pengujian empiris pada Demo 2, arsitektur ini menjaga kompleksitas per kloter pada O(K log n) untuk kasus terburuk dan O(K) untuk kasus terbaik, sehingga mampu memproses 50.000 pengunjung dalam 5.000 kloter hanya dalam waktu 204,1343 milidetik.
+
+Efisiensi Memori: Selalu jalankan pengosongan wadah kereta_wahana menggunakan metode clear() setiap kali satu kloter selesai diberangkatkan dan simpan hanya atribut esensial pada objek Pengunjung. Berdasarkan analisis struktur data, langkah ini memastikan penggunaan memori kerja untuk kereta tetap konstan sebesar O(K) pada setiap kloter dan total alokasi memori sistem tumbuh secara linear sebesar O(n) sesuai jumlah pengunjung yang mengantre.
+
+Skalabilitas dan Reprodusibilitas Pengujian: Untuk pengembangan ke skala operasional nyata di taman hiburan maupun evaluasi performa lanjutan, tambahkan penetapan random seed tetap pada pembangkit data sintetis, lakukan pengulangan pengukuran dengan statistik median, serta dukung kedatangan pengunjung baru secara dinamis di sela-sela keberangkatan kloter. Berdasarkan bukti tren runtime dari N sama dengan 100 (0,1067 ms), 1.000 (2,0319 ms), 10.000 (44,1913 ms), hingga 50.000 pengunjung (204,1343 ms), pertumbuhan waktu eksekusi mengikuti kurva logaritmik-linear O(N log N) yang stabil sehingga sistem siap diskalakan untuk simulasi banyak wahana secara bersamaan.
+
+Pembagian peran dan bukti kontribusi tiap anggota: Luthfi Asefi (NIM 2025071011): Bertanggung jawab pada perancangan arsitektur sistem Dual-Queue (Min-Heap VIP dan FIFO Reguler), perumusan alur kerja empat tahap Algoritma Aging dan Cross-Filling, penyusunan dokumen rancangan diskusi kelompok, serta pembuatan slide presentasi 12 halaman dan visualisasi perbandingan waktu tunggu. Bukti kontribusi berupa dokumen PDF rancangan sistem dan file slide presentasi.
+
+Daniyal Suharya Rosyid (NIM 2025072026): Bertanggung jawab pada implementasi kode Python berbasis pemrograman berorientasi objek (class Pengunjung dan class SistemAntreanWahana) pada Google Colab, eksekusi simulasi bertahap Demo 1, pengujian empiris skala besar hingga 50.000 pengunjung pada Demo 2, serta penyusunan evaluasi kompleksitas Big-O. Bukti kontribusi berupa file notebook Google Colab yang berjalan lengkap beserta keluaran hasil pengujian aktual.
+
+Kerja Sama Kelompok: Kedua anggota melakukan pemeriksaan silang antara hasil trace manual Kloter 1 sampai Kloter 4 dengan keluaran kode Python, melengkapi dokumen portofolio akhir, dan melaksanakan latihan tanya jawab viva individual.
+Rancangan struktur repositori, README, dan petunjuk reproduksi: Rancangan struktur repositori:
+simulasi-antrean-wahana-dual-queue/
+README.md (Ringkasan latar belakang masalah, arsitektur Dual-Queue dan Aging, spesifikasi lingkungan, serta panduan menjalankan program)
+notebooks/
+Simulasi_Antrean_Wahana.ipynb (Notebook utama Google Colab berisi class sistem, Demo 1, dan Demo 2)
+src/
+antrean_wahana.py (Skrip Python modular untuk class Pengunjung dan SistemAntreanWahana)
+tests/
+test_antrean.py (Skrip pengujian otomatis untuk delapan skenario uji batas dan regression test)
+docs/
+Diskusi_Kelompok_Luthfi_dan_Daniyal.pdf (Dokumen pemetaan struktur data, parameter, dan alur eksekusi empat tahap)
+Simulasi_Antrean_Wahana_Dual_Queue_Aging.pdf (Slide presentasi lengkap beserta tabel simulasi manual dan grafik evaluasi)
+
+Isi utama README.md: Memuat judul proyek, identitas kedua anggota kelompok, penjelasan singkat pencegahan starvation menggunakan Min-Heap VIP dan FIFO Reguler berbasis Algoritma Aging, kebutuhan sistem berupa Python 3 tanpa pustaka eksternal, serta ringkasan hasil benchmark dari 100 hingga 50.000 pengunjung
+
+1. Kloning repositori GitHub ke perangkat lokal atau unggah file Simulasi_Antrean_Wahana.ipynb ke Google Colaboratory.
+2. Pastikan lingkungan menjalankan Python 3 dengan modul standar heapq, collections, time, dan random.
+3. Jalankan perintah python src/antrean_wahana.py atau pilih menu Run All pada notebook Colab untuk mereproduksi hasil simulasi 4 kloter pada Demo 1 dan pengujian durasi eksekusi pada Demo 2.
+4. Jalankan perintah python tests/test_antrean.py untuk memverifikasi seluruh delapan skenario uji edge case.
+Rencana portofolio GitHub, artikel Medium, dan project LinkedIn (setelah revisi): Portofolio GitHub: Memublikasikan repositori proyek secara terbuka pada akun GitHub (github.com/Mycete/simulasi-antrean-wahana-dual-queue) setelah revisi evaluasi UAS selesai, melengkapi halaman depan README.md dengan tabel hasil simulasi kloter, ringkasan kompleksitas waktu O(K log n), grafik perbandingan waktu tunggu, serta tautan langsung untuk membuka notebook di Google Colab.
+
+
+Refleksi: tiga hal yang belum dikuasai sebelum UAS: Pembuktian formal loop invariant dan analisis kompleksitas pada kedatangan dinamis: Masih perlu melatih penulisan bukti matematis secara terstruktur untuk batas waktu tunggu terburuk apabila pengunjung VIP dan Reguler datang secara acak pada setiap jeda keberangkatan kloter, bukan hanya dimasukkan serentak di awal simulasi.
+
+Perancangan eksperimen benchmark dengan pengulangan statistik dan penguncian random seed: Masih perlu membiasakan pelaksanaan uji performa berulang (misalnya 15 hingga 30 kali percobaan) dengan statistik median agar perbandingan waktu eksekusi antar-skenario bebas dari fluktuasi beban server cloud.
+
+Penguasaan penelusuran manual alur cabang algoritma tanpa melihat kode sumber: Masih perlu memperdalam kelancaran dalam menjelaskan transisi state variabel agingCounter dan mekanisme pengalihan sisa kursi cross-filling pada skenario ekstrem secara lisan saat sesi tanya jawab viva individual.
+Daftar tindakan perbaikan dan tenggat internal kelompok: Melengkapi skrip pengujian otomatis delapan edge case pada file test_antrean.py agar terpisah dari blok demo utama — Penanggung jawab: Daniyal Suharya Rosyid — Tenggat: H-4 sebelum jadwal UAS.
+
+Memperbarui pengujian benchmark dengan 15 kali pengulangan nilai median dan menambahkan grafik kurva pertumbuhan waktu eksekusi ke dalam folder docs — Penanggung jawab: Luthfi Asefi — Tenggat: H-3 sebelum jadwal UAS.
+
+Melakukan audit kelengkapan seluruh artefak D01 sampai D13 terhadap ketentuan rubrik UAS resmi serta melengkapi dokumentasi README.md — Penanggung jawab: Luthfi Asefi dan Daniyal Suharya Rosyid — Tenggat: H-2 sebelum jadwal UAS.
+
+Melaksanakan simulasi latihan viva individual secara bergantian atas delapan pertanyaan uji pemahaman tanpa membaca kode sumber — Penanggung jawab: Luthfi Asefi dan Daniyal Suharya Rosyid — Tenggat: H-2 sebelum jadwal UAS.
+
+Melakukan finalisasi revisi, mengekspor seluruh jawaban lembar kerja ke dalam format PDF, dan memublikasikan repositori GitHub, artikel Medium, serta portofolio LinkedIn — Penanggung jawab: Luthfi Asefi dan Daniyal Suharya Rosyid — Tenggat: H-1 sebelum jadwal UAS.
